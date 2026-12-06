@@ -61,7 +61,7 @@ export function About() {
               src={PROFILE.profileImagePath}
               alt={`${PROFILE.name} portrait`}
               variant="profile"
-              caption="Place portrait at public/images/profile/profile.webp"
+              caption="Place portrait at public/images/profile/profile.jpg"
               className="aspect-square max-w-[280px] lg:max-w-none w-full"
             />
           </div>

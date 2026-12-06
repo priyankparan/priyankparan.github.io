@@ -65,8 +65,8 @@ export const PROFILE: ProfileConfig = {
   githubUsername: 'priyankparan',
   // Optionally list exact repository names under your GitHub account to highlight first.
   pinnedRepositories: ['Website'],
-  // Optional profile image: place your image at public/images/profile/profile.webp.
-  profileImagePath: '/images/profile/profile.webp',
+  // Optional profile image: place your image at public/images/profile/profile.jpg.
+  profileImagePath: '/images/profile/profile.jpg',
   // Point to your uploaded resume file inside public/documents/.
   resumePath: '/documents/Priyank%20-%20Resume.pdf',
   resumeFileName: 'Priyank_Paran_Kalita_Resume.pdf',

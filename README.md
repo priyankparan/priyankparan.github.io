@@ -29,8 +29,8 @@ npm run build
 - **Social links**: edit `src/data/social-links.ts`.
 - **Skills**: edit `src/data/skills.ts`.
 - **Projects**: add or update entries in `src/data/projects.ts` and place optional screenshots under `public/images/projects/<slug>/`.
-- **Resume PDF**: replace `public/documents/resume.pdf` while keeping the exact filename.
-- **Profile photo**: place your portrait at `public/images/profile/profile.webp`.
+- **Resume PDF**: replace `public/documents/Priyank - Resume.pdf` (or update `resumePath` in `src/data/profile.ts`).
+- **Profile photo**: place your portrait at `public/images/profile/profile.jpg`.
 - **Blog posts**: create a new `.md` file under `src/content/blog/` with frontmatter:
 
 ```markdown
