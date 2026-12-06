@@ -20,7 +20,7 @@ export function Home() {
         <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
             <p className="text-sm font-medium text-[var(--text-muted)]">
-              {PROFILE.headline} · {PROFILE.education.institution}
+              {PROFILE.headline} · {PROFILE.education.shortInstitution}
             </p>
 
             <h1 className="font-display text-[clamp(2.25rem,4.2vw,3.75rem)] font-semibold tracking-tight text-[var(--text-primary)] leading-[1.08]">
@@ -66,7 +66,11 @@ export function Home() {
                   {PROFILE.education.degree} in {PROFILE.education.field}
                 </p>
                 <p className="text-sm text-[var(--text-muted)]">
-                  {PROFILE.education.institution} · {PROFILE.education.location}
+                  {PROFILE.education.shortInstitution} ·{' '}
+                  <span className="font-mono tabular-nums">{PROFILE.education.timeline}</span>
+                </p>
+                <p className="text-xs text-[var(--text-muted)] font-mono tabular-nums">
+                  {PROFILE.education.status} · CGPA {PROFILE.education.cgpa}
                 </p>
               </div>
 

@@ -1,9 +1,53 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { type MarkdownBlock, sanitizeHref } from '../utils/blog';
 import { SafeImage } from './SafeImage';
 
 interface MarkdownRendererProps {
   blocks: MarkdownBlock[];
+}
+
+function CodeBlock({ language, code }: { language: string; code: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <div className="my-6">
+      <div className="flex items-center justify-between rounded-t-lg border border-b-0 border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-1.5 font-mono text-xs text-[var(--text-muted)]">
+        <span>{language}</span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          aria-label={copied ? `Copied ${language} snippet` : `Copy ${language} snippet`}
+          className="inline-flex min-h-7 items-center gap-1.5 rounded-md px-2 py-1 font-sans text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] cursor-pointer"
+        >
+          {copied ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-[var(--status-success)]" aria-hidden="true" />
+              <span>Copied</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
+      </div>
+      <pre className="!mt-0 !rounded-t-none">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
 }
 
 function renderInlineText(text: string, keyPrefix: string): ReactNode[] {
@@ -64,14 +108,11 @@ export function MarkdownRenderer({ blocks }: MarkdownRendererProps) {
             return <p key={key}>{renderInlineText(block.text, key)}</p>;
           case 'code':
             return (
-              <div key={key} className="my-6">
-                <div className="flex items-center justify-between rounded-t-lg border border-b-0 border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-1.5 font-mono text-xs text-[var(--text-muted)]">
-                  <span>{block.language}</span>
-                </div>
-                <pre className="!mt-0 !rounded-t-none">
-                  <code>{block.code}</code>
-                </pre>
-              </div>
+              <CodeBlock
+                key={key}
+                language={block.language}
+                code={block.code}
+              />
             );
           case 'list': {
             const ListTag = block.ordered ? 'ol' : 'ul';

@@ -29,30 +29,31 @@ export const PROJECT_STATUS_LABEL: Record<ProjectStatus, string> = {
  */
 export const PROJECTS: Project[] = [
   {
-    title: 'Niti Vahan — e-Yantra Simulation',
+    title: 'Niti Vahan — eYRC 2026–27 Simulation',
     slug: 'niti-vahan-eyantra',
-    category: 'Robotics Simulation',
+    category: 'Robotics Simulation · Team 2383',
     shortDescription:
-      'Autonomous vehicle simulation study exploring lane perception, Ackermann steering kinematics, and Stanley lateral path tracking.',
+      'Autonomous vehicle navigation pipeline in CoppeliaSim using Python and OpenCV—combining Bird’s-Eye View lane perception, HSV detection, Ackermann kinematics, and Stanley lateral control.',
     detailedDescription:
-      'Niti Vahan is an ongoing e-Yantra simulation project focused on steering an autonomous ground vehicle along a track in simulation. The work centers on breaking down perception and control into testable simulation stages—examining lane detection pipelines, bicycle/Ackermann steering geometry, and cross-track error correction using a Stanley lateral controller.',
+      'Built for the e-Yantra Robotics Competition (eYRC 2026–27) Niti Vahan theme as part of Team 2383. Currently in the simulation stage, this work implements a closed-loop navigation stack inside CoppeliaSim using Python and OpenCV to process perspective-warped lane views, detect traffic signs and obstacles in HSV color space, and compute steering commands through Ackermann kinematics and a Stanley lateral controller.',
     status: 'in-progress',
-    statusNote: 'Simulation work in active development; not yet deployed to physical hardware.',
+    statusNote:
+      'Active simulation stage for eYRC 2026–27 (Team 2383); not yet deployed to physical hardware.',
     technologies: [
       'Python',
+      'OpenCV',
+      'CoppeliaSim',
       'Ackermann Kinematics',
-      'Stanley Controller',
-      'Lane Perception',
-      'Simulation',
+      'Stanley Lateral Control',
     ],
     imagePath: '/images/projects/niti-vahan/cover.webp',
     imageAlt: 'Niti Vahan Ackermann steering and lane tracking simulation schematic',
     githubUrl: 'https://github.com/priyankparan',
     featured: true,
     highlights: [
-      'Exploring camera-based lane boundary extraction and centerline estimation in simulation.',
-      'Modeling Ackermann steering geometry constraints for smooth heading updates.',
-      'Evaluating Stanley-controller cross-track and heading error terms during cornering.',
+      'Bird’s-Eye View perspective transformation and lane perception pipeline in Python + OpenCV.',
+      'HSV color-space filtering for traffic sign and obstacle detection inside CoppeliaSim.',
+      'Ackermann steering kinematics paired with Stanley-controller lateral cross-track error correction.',
     ],
   },
   {
@@ -60,27 +61,30 @@ export const PROJECTS: Project[] = [
     slug: 'vlsi-learning',
     category: 'Digital Design & RTL',
     shortDescription:
-      'Structured study repository covering digital design, Verilog/SystemVerilog RTL, simulation, verification, synthesis, timing, and FPGA concepts.',
+      'Structured study repository covering digital design, Verilog/SystemVerilog/VHDL RTL, open-source simulation and synthesis, and layout exploration.',
     detailedDescription:
-      'This repository serves as an organized engineering notebook and practice workspace for VLSI and digital hardware fundamentals. Rather than presenting a finished silicon design, it documents progressive exercises across combinational and sequential RTL modules, self-checking testbenches, waveform inspection, and conceptual notes on synthesis and static timing analysis.',
+      'This repository serves as an organized engineering notebook and practice workspace for VLSI and digital hardware fundamentals. Rather than presenting a finished silicon design, it documents progressive exercises across combinational and sequential RTL modules, testbenches simulated with Icarus Verilog and Verilator, waveform inspection in GTKWave, logic synthesis exploration with Yosys, and layout practice with KLayout.',
     status: 'in-progress',
-    statusNote: 'Ongoing learning repository and reference exercises, not a completed chip-design project.',
+    statusNote:
+      'Ongoing learning repository and reference exercises, not a completed chip-design project.',
     technologies: [
       'Verilog',
       'SystemVerilog',
-      'RTL Design',
-      'Verification',
-      'Static Timing Analysis',
-      'FPGA Fundamentals',
+      'VHDL',
+      'Icarus Verilog',
+      'Verilator',
+      'Yosys',
+      'GTKWave',
+      'KLayout',
     ],
     imagePath: '/images/projects/vlsi/cover.webp',
     imageAlt: 'Digital logic RTL and timing waveform schematic for VLSI Learning repository',
     githubUrl: 'https://github.com/priyankparan',
     featured: true,
     highlights: [
-      'Building clean combinational and synchronous sequential building blocks in Verilog/SystemVerilog.',
-      'Writing structured testbenches to inspect state transitions and edge cases via waveform simulation.',
-      'Documenting setup/hold timing relationships, synthesis trade-offs, and FPGA mapping concepts.',
+      'Writing combinational and synchronous sequential RTL blocks in Verilog, SystemVerilog, and VHDL.',
+      'Simulating testbenches with Icarus Verilog and Verilator and inspecting signal transitions in GTKWave.',
+      'Exploring RTL synthesis concepts with Yosys and physical layout fundamentals in KLayout.',
     ],
   },
 ];

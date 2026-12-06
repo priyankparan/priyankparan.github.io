@@ -1,7 +1,7 @@
 ---
 title: "My Linux Workflow for Engineering Study and Development"
 date: "2026-11-29"
-description: "Why I keep my workstation minimal on Arch Linux with clean Git branching, plain-text notes, and reproducible builds."
+description: "Why I keep my workstation minimal on Linux with clean Git branching, plain-text notes, and reproducible builds."
 tags:
   - Linux
   - Tooling
@@ -9,7 +9,7 @@ tags:
 draft: false
 ---
 
-Working across embedded C, Python simulations, and hardware study notes becomes much simpler when the operating system stays predictable and transparent. Running Arch Linux encourages understanding how packages, compilers, and version-control tools fit together instead of treating the environment as a black box.
+Working across embedded C, Python simulations, and hardware study notes becomes much simpler when the operating system stays predictable and transparent. Running Linux encourages understanding how packages, compilers, and version-control tools fit together instead of treating the environment as a black box.
 
 ## Keeping projects isolated and reproducible
 

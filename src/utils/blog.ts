@@ -21,6 +21,7 @@ export type MarkdownBlock =
 
 export interface BlogPost extends BlogPostMeta {
   blocks: MarkdownBlock[];
+  searchableText: string;
 }
 
 const rawBlogFiles = import.meta.glob('../content/blog/*.md', {
@@ -317,6 +318,7 @@ const ALL_POSTS: BlogPost[] = Object.entries(rawBlogFiles).map(([filePath, raw])
     draft: data.draft,
     readingTimeMinutes: estimateReadingMinutes(body),
     blocks: parseMarkdownBlocks(body),
+    searchableText: `${data.title} ${data.description} ${data.tags.join(' ')} ${body}`.toLowerCase(),
   };
 });
 

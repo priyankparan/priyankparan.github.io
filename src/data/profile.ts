@@ -1,10 +1,33 @@
+export interface PriorEducationEntry {
+  level: string;
+  year: string;
+  school: string;
+  board: string;
+  result: string;
+}
+
+export interface ExperienceEntry {
+  title: string;
+  organization: string;
+  period: string;
+  type: string;
+  status: 'Ongoing' | 'Completed';
+  summary: string;
+}
+
 export interface EducationEntry {
   degree: string;
   field: string;
   institution: string;
+  shortInstitution: string;
   location: string;
+  timeline: string;
   status: string;
+  cgpa: string;
+  sgpaBreakdown: string;
   notes: string;
+  coursework: string[];
+  priorEducation: PriorEducationEntry[];
 }
 
 export interface ProfileConfig {
@@ -22,6 +45,7 @@ export interface ProfileConfig {
   resumePath: string;
   resumeFileName: string;
   education: EducationEntry;
+  experiences: ExperienceEntry[];
   interests: string[];
   currentLearning: string[];
 }
@@ -31,11 +55,10 @@ export const PROFILE: ProfileConfig = {
   shortName: 'Priyank Paran Kalita',
   headline: 'Electronics & Communication Engineering Student',
   introduction:
-    'I’m Priyank Paran Kalita, an Electronics and Communication Engineering student at Gauhati University. I’m interested in semiconductors, VLSI, computer architecture, embedded systems, electronics, and Linux.',
+    'I’m Priyank Paran Kalita, an Electronics and Communication Engineering student at Gauhati University (GUIST). I’m interested in semiconductors, VLSI, computer architecture, embedded systems, electronics, and Linux.',
   aboutSummary:
-    'I focus on understanding how digital systems work from transistor and RTL abstractions up through firmware and Linux-based tooling. This site documents my simulation work, learning repositories, and technical notes as I build foundational engineering depth.',
+    'I focus on understanding how digital systems work from transistor and RTL abstractions up through firmware, robotics simulation, and Linux-based tooling. This site documents my coursework, simulation work, learning repositories, and technical notes as I build foundational engineering depth.',
   location: 'Guwahati, Assam',
-  // Replace this placeholder address with the email you wish to publish publicly.
   email: 'priyankparan.kalita@gmail.com',
   isPlaceholderEmail: false,
   // Public GitHub username used for the unauthenticated GitHub REST API integration.
@@ -44,18 +67,67 @@ export const PROFILE: ProfileConfig = {
   pinnedRepositories: ['Website'],
   // Optional profile image: place your image at public/images/profile/profile.webp.
   profileImagePath: '/images/profile/profile.webp',
-  // Replace public/documents/resume.pdf with your latest CV without changing the filename.
-  resumePath: '/documents/resume.pdf',
+  // Point to your uploaded resume file inside public/documents/.
+  resumePath: '/documents/Priyank%20-%20Resume.pdf',
   resumeFileName: 'Priyank_Paran_Kalita_Resume.pdf',
   education: {
     degree: 'Bachelor of Technology (B.Tech)',
-    field: 'Electronics and Communication Engineering',
-    institution: 'Gauhati University',
+    field: 'Electronics and Communication Engineering (ECE)',
+    institution:
+      'Gauhati University Institute of Science and Technology (GUIST), Gauhati University',
+    shortInstitution: 'GUIST, Gauhati University',
     location: 'Guwahati, India',
-    status: 'Undergraduate student',
+    timeline: '2025 – 2029',
+    status: '2nd Year · 3rd Semester',
+    cgpa: '7.65',
+    sgpaBreakdown: 'Semester I SGPA: 7.11 · Semester II SGPA: 8.09',
     notes:
-      'Coursework and independent study centered on digital electronics, microcontrollers, signals and systems, and VLSI design fundamentals.',
+      'Undergraduate engineering study spanning foundational electrical & electronics engineering, programming, engineering graphics, and independent digital/VLSI exploration.',
+    coursework: [
+      'ECE111: Basic Electrical & Electronics Engineering',
+      'IT111: Fundamentals of Computing',
+      'IT121: Programming for Problem Solving',
+      'AS113 / AS122: Mathematics-I & Mathematics-II',
+      'AS114 / AS121: Physical Science & Chemistry',
+      'ESC111 / ESC121: Engineering Graphics & Workshop',
+    ],
+    priorEducation: [
+      {
+        level: 'Class XII',
+        year: '2024',
+        school: 'Kaziranga English Academy, Guwahati',
+        board: 'CBSE',
+        result: '81%',
+      },
+      {
+        level: 'Class X',
+        year: '2022',
+        school: 'Brahmaputra Valley English Academy, Guwahati',
+        board: 'CBSE',
+        result: '92%',
+      },
+    ],
   },
+  experiences: [
+    {
+      title: 'e-Yantra Robotics Competition (eYRC 2026–27) — Niti Vahan',
+      organization: 'Team 2383',
+      period: '2026 – 2027 (Simulation Stage)',
+      type: 'Competition',
+      status: 'Ongoing',
+      summary:
+        'Developing an autonomous vehicle navigation pipeline in CoppeliaSim using Python and OpenCV, covering Bird’s-Eye View lane perception, HSV traffic sign/obstacle detection, Ackermann kinematics, and Stanley lateral control.',
+    },
+    {
+      title: 'In-House Summer Internship Program',
+      organization: 'Dept. of ECE, Gauhati University',
+      period: 'July 2026',
+      type: 'Internship',
+      status: 'Completed',
+      summary:
+        'Completed an 8-module hands-on program covering LabVIEW, MATLAB, Robotics & IoT, AI/ML fundamentals, Bioinformatics, UI/UX design, video production, and LaTeX documentation.',
+    },
+  ],
   interests: [
     'Semiconductors',
     'VLSI Design',
@@ -65,9 +137,9 @@ export const PROFILE: ProfileConfig = {
     'Linux',
   ],
   currentLearning: [
-    'RTL modeling and testbench verification in Verilog and SystemVerilog',
-    'Digital synthesis, timing analysis concepts, and FPGA design flows',
-    'Autonomous vehicle simulation, lane perception, and lateral control',
-    'Reproducible command-line and Git workflows on Arch Linux',
+    'RTL modeling and testbench verification in Verilog, SystemVerilog, and VHDL',
+    'Open-source EDA flows using Icarus Verilog, Verilator, Yosys, GTKWave, and KLayout',
+    'Autonomous navigation in CoppeliaSim with OpenCV perception and Stanley control',
+    'Reproducible systems and firmware workflows on Linux with C, Rust, and ESP32',
   ],
 };
