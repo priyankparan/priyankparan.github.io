@@ -1,20 +1,11 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "./styles/variables.css";
+@import "./styles/global.css";
+@import "./styles/components.css";
 
 @theme {
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-}
-
-@layer base {
-  html {
-    font-family: var(--font-sans);
-    color: #141413;
-    background-color: #FAF9F7;
-  }
-
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-  }
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }

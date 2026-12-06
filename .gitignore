@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+
+# Never commit secrets or local environment files
+.env
+.env.*
+*.pem
+id_rsa
+id_ed25519
+credentials.json
+
+# Personal private documentation (never committed to GitHub)
+PORTFOLIO_GUIDE_PRIVATE.md

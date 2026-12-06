@@ -1,57 +1,71 @@
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Download, Menu, Moon, Sun, X } from 'lucide-react';
+import { PROFILE } from '../data/profile';
+import { toHashHref } from '../utils/router';
+import { useTheme } from '../utils/theme';
+import { Navigation } from './Navigation';
 
 interface HeaderProps {
-  onContactClick: () => void;
+  currentPath: string;
 }
 
-const NAV_ITEMS = [
-  { label: 'Overview', href: '#overview' },
-  { label: 'Structure', href: '#structure' },
-  { label: 'Contact', href: '#contact' },
-];
-
-export function Header({ onContactClick }: HeaderProps) {
+export function Header({ currentPath }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
-  const handleMobileContact = () => {
+  useEffect(() => {
     setMobileMenuOpen(false);
-    onContactClick();
-  };
+  }, [currentPath]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E5E4DF] bg-[#FAF9F7]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-4">
+    <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-3.5">
         <a
-          href="#overview"
-          className="font-display text-lg font-semibold tracking-tight text-[#141413] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8]"
+          href={toHashHref('/')}
+          className="font-display text-lg font-semibold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0"
         >
-          Website
+          {PROFILE.shortName}
         </a>
 
-        <nav
-          aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-8 text-sm font-medium text-[#52524E]"
-        >
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#141413] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8]"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
+        <Navigation currentPath={currentPath} />
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={onContactClick}
-            className="hidden sm:inline-flex items-center justify-center rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] cursor-pointer"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-pressed={theme === 'dark'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)] cursor-pointer"
           >
-            Get in Touch
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
+
+          <a
+            href={PROFILE.resumePath}
+            download={PROFILE.resumeFileName}
+            className="hidden sm:inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[var(--accent-primary-hover)]"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>Resume</span>
+          </a>
 
           <button
             type="button"
@@ -59,9 +73,13 @@ export function Header({ onContactClick }: HeaderProps) {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-panel"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#E5E4DF] text-[#141413] md:hidden transition-colors duration-150 hover:bg-[#F3F2EE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] cursor-pointer"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-primary)] md:hidden transition-colors duration-150 hover:bg-[var(--bg-subtle)] cursor-pointer"
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -70,26 +88,23 @@ export function Header({ onContactClick }: HeaderProps) {
         <nav
           id="mobile-nav-panel"
           aria-label="Mobile navigation"
-          className="border-t border-[#E5E4DF] bg-[#FAF9F7] px-6 py-4 md:hidden"
+          className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-6 py-4 md:hidden"
         >
-          <div className="flex flex-col gap-3">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 text-base font-medium text-[#141413] transition-colors duration-150 hover:text-[#1D4ED8]"
-              >
-                {item.label}
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={handleMobileContact}
-              className="mt-2 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#1E40AF] cursor-pointer"
+          <Navigation
+            currentPath={currentPath}
+            mobile
+            onNavigate={() => setMobileMenuOpen(false)}
+          />
+          <div className="mt-3 pt-3 border-t border-[var(--border-hairline)]">
+            <a
+              href={PROFILE.resumePath}
+              download={PROFILE.resumeFileName}
+              onClick={() => setMobileMenuOpen(false)}
+              className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-medium text-white whitespace-nowrap transition-colors duration-150 hover:bg-[var(--accent-primary-hover)]"
             >
-              Get in Touch
-            </button>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Download Resume</span>
+            </a>
           </div>
         </nav>
       )}
