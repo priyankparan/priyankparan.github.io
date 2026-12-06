@@ -41,7 +41,7 @@ export function Projects() {
               Engineering Work &amp; Repositories
             </h1>
             <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-              Each entry indicates its current status honestly—separating active simulation work and learning repositories from completed builds. Source code for substantial projects lives in dedicated GitHub repositories.
+              Simulation work and structured hardware learning repositories.
             </p>
           </div>
 

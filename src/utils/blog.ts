@@ -364,6 +364,21 @@ export function getPublishedPostBySlug(slug: string): BlogPost | undefined {
   return getPublishedPosts().find((post) => post.slug === slug);
 }
 
+export function getAdjacentPublishedPosts(slug: string): {
+  prev: BlogPost | null;
+  next: BlogPost | null;
+} {
+  const posts = getPublishedPosts();
+  const index = posts.findIndex((post) => post.slug === slug);
+  if (index === -1) {
+    return { prev: null, next: null };
+  }
+  return {
+    prev: posts[index + 1] ?? null,
+    next: posts[index - 1] ?? null,
+  };
+}
+
 export function getAllBlogTags(posts: BlogPost[]): string[] {
   const seen = new Set<string>();
   for (const post of posts) {

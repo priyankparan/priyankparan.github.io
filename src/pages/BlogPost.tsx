@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, List } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, List } from 'lucide-react';
 import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { SEO } from '../components/SEO';
-import { getPublishedPostBySlug } from '../utils/blog';
+import { getAdjacentPublishedPosts, getPublishedPostBySlug } from '../utils/blog';
 import { toHashHref } from '../utils/router';
 
 interface BlogPostProps {
@@ -11,6 +11,7 @@ interface BlogPostProps {
 
 export function BlogPost({ slug }: BlogPostProps) {
   const post = getPublishedPostBySlug(slug);
+  const { prev, next } = getAdjacentPublishedPosts(slug);
   const articleRef = useRef<HTMLElement | null>(null);
   const [progress, setProgress] = useState(0);
 
@@ -34,8 +35,11 @@ export function BlogPost({ slug }: BlogPostProps) {
       }
 
       const scrolled = Math.max(0, -rect.top);
-      const next = Math.min(100, Math.round((scrolled / totalScrollable) * 100));
-      setProgress(next);
+      const nextProgress = Math.min(
+        100,
+        Math.round((scrolled / totalScrollable) * 100)
+      );
+      setProgress(nextProgress);
     };
 
     updateProgress();
@@ -52,6 +56,10 @@ export function BlogPost({ slug }: BlogPostProps) {
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   if (!post) {
@@ -182,6 +190,74 @@ export function BlogPost({ slug }: BlogPostProps) {
         )}
 
         <MarkdownRenderer blocks={post.blocks} />
+
+        <footer className="pt-8 border-t border-[var(--border-hairline)] space-y-8">
+          <div className="flex items-center justify-between gap-4">
+            <a
+              href={toHashHref('/blog')}
+              className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors duration-150"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>All articles</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)] cursor-pointer"
+            >
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Back to top</span>
+            </button>
+          </div>
+
+          {(prev || next) && (
+            <nav
+              aria-label="Adjacent articles"
+              className="grid gap-4 sm:grid-cols-2"
+            >
+              {prev ? (
+                <a
+                  href={toHashHref(`/blog/${prev.slug}`)}
+                  className="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-1.5 transition-colors duration-150 hover:border-[var(--border-strong)]"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]">
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Previous article</span>
+                  </span>
+                  <p className="font-display text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors duration-150">
+                    {prev.title}
+                  </p>
+                  <p className="font-mono text-xs tabular-nums text-[var(--text-subtle)]">
+                    {prev.formattedDate}
+                  </p>
+                </a>
+              ) : (
+                <div className="hidden sm:block" />
+              )}
+
+              {next ? (
+                <a
+                  href={toHashHref(`/blog/${next.slug}`)}
+                  className="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-1.5 sm:text-right transition-colors duration-150 hover:border-[var(--border-strong)]"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] sm:justify-end sm:w-full">
+                    <span>Next article</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <p className="font-display text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors duration-150">
+                    {next.title}
+                  </p>
+                  <p className="font-mono text-xs tabular-nums text-[var(--text-subtle)]">
+                    {next.formattedDate}
+                  </p>
+                </a>
+              ) : (
+                <div className="hidden sm:block" />
+              )}
+            </nav>
+          )}
+        </footer>
       </article>
     </>
   );

@@ -33,7 +33,7 @@ export function Contact() {
             Get in Touch
           </h1>
           <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-            This portfolio is hosted purely as static files without a backend form handler. Reach out directly by email or via the public profiles listed below.
+            Reach out directly by email or connect through the public profiles listed below.
           </p>
         </header>
 
@@ -90,13 +90,6 @@ export function Contact() {
             <h2 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
               Public Profiles
             </h2>
-            <p className="text-sm text-[var(--text-muted)]">
-              Manage additional profile links in{' '}
-              <code className="font-mono text-xs bg-[var(--bg-subtle)] px-1.5 py-0.5 rounded border border-[var(--border-hairline)]">
-                src/data/social-links.ts
-              </code>
-              .
-            </p>
           </div>
 
           <SocialLinks />

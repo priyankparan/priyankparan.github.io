@@ -39,7 +39,7 @@ export function Experience() {
               Competitions &amp; Internships
             </h1>
             <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-              Active robotics competition participation and completed departmental internship training, each labeled by current status.
+              Robotics competitions and hands-on departmental internship training.
             </p>
           </div>
 

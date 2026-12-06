@@ -48,7 +48,7 @@ export function GitHubRepositories({ limit = 6 }: GitHubRepositoriesProps) {
             Public GitHub Repositories
           </h2>
           <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-[var(--text-muted)]">
-            Fetched directly from the unauthenticated public GitHub API for{' '}
+            Public repositories under{' '}
             <span className="font-mono text-[var(--text-primary)]">
               @{PROFILE.githubUsername}
             </span>

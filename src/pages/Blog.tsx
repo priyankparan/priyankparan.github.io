@@ -56,18 +56,11 @@ export function Blog({ initialTag }: BlogProps) {
       />
 
       <div className="mx-auto max-w-6xl px-6 py-14 lg:py-20 space-y-10">
-        <div className="space-y-4 max-w-2xl">
+        <div className="space-y-3 max-w-2xl">
           <p className="text-sm font-medium text-[var(--text-muted)]">Blog</p>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]">
             Technical Notes &amp; Articles
           </h1>
-          <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-            Short write-ups stored as Markdown files in{' '}
-            <code className="font-mono text-sm bg-[var(--bg-subtle)] px-1.5 py-0.5 rounded border border-[var(--border-hairline)]">
-              src/content/blog/
-            </code>
-            . Draft articles remain unpublished until ready.
-          </p>
         </div>
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
