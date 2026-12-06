@@ -36,8 +36,8 @@ export const PROFILE: ProfileConfig = {
     'I focus on understanding how digital systems work from transistor and RTL abstractions up through firmware and Linux-based tooling. This site documents my simulation work, learning repositories, and technical notes as I build foundational engineering depth.',
   location: 'Guwahati, Assam',
   // Replace this placeholder address with the email you wish to publish publicly.
-  email: 'your.email@example.com',
-  isPlaceholderEmail: true,
+  email: 'priyankparan.kalita@gmail.com',
+  isPlaceholderEmail: false,
   // Public GitHub username used for the unauthenticated GitHub REST API integration.
   githubUsername: 'priyankparan',
   // Optionally list exact repository names under your GitHub account to highlight first.

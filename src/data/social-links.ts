@@ -18,8 +18,8 @@ export const SOCIAL_LINKS: SocialLink[] = [
   {
     id: 'linkedin',
     label: 'LinkedIn',
-    handle: 'Add your LinkedIn handle in src/data/social-links.ts',
-    url: '',
+    handle: 'in/priyankparan',
+    url: 'https://www.linkedin.com/in/priyankparan/',
     description: 'Academic background and engineering connections.',
   },
 ];
