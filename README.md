@@ -4,7 +4,7 @@ Static, frontend-only engineering portfolio built with React, TypeScript, and Vi
 
 ## Features
 
-- **Pages**: Home (`#/`), About (`#/about`), Projects (`#/projects`), Project Details (`#/projects/:slug`), Blog (`#/blog`), Article Reader (`#/blog/:slug`), and Contact (`#/contact`).
+- **Pages**: Home (`#/`), About (`#/about`), Experience (`#/experience`), Projects (`#/projects`), Project Details (`#/projects/:slug`), Blog (`#/blog`), Article Reader (`#/blog/:slug`), and Contact (`#/contact`).
 - **GitHub Pages Safe Routing**: Uses hash-based routing (`#/...`) and `base: '/'` in `vite.config.ts` so page refreshes on nested routes never return 404 errors.
 - **Unauthenticated GitHub Integration**: Fetches public repositories directly from the public GitHub REST API without any token, secret, or backend server, with `sessionStorage` caching and graceful fallback states.
 - **Markdown Blog**: Articles under `src/content/blog/` support YAML frontmatter (`title`, `date`, `description`, `tags`, `draft`) and safe React rendering.

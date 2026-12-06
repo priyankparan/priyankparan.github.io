@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, List } from 'lucide-react';
 import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { SEO } from '../components/SEO';
 import { getPublishedPostBySlug } from '../utils/blog';
@@ -46,6 +46,13 @@ export function BlogPost({ slug }: BlogPostProps) {
       window.removeEventListener('resize', updateProgress);
     };
   }, [post]);
+
+  const scrollToHeading = (id: string) => {
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   if (!post) {
     return (
@@ -110,11 +117,27 @@ export function BlogPost({ slug }: BlogPostProps) {
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--text-muted)] font-mono tabular-nums">
             <time dateTime={post.date}>{post.formattedDate}</time>
             <span aria-hidden="true">·</span>
-            <span>{post.readingTimeMinutes} min read</span>
+            <span>~{post.readingTimeMinutes} min read</span>
             {post.tags.length > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="font-sans">{post.tags.join(' / ')}</span>
+                <div className="inline-flex flex-wrap items-center gap-x-1.5 font-sans">
+                  {post.tags.map((tag, index) => (
+                    <span key={tag} className="inline-flex items-center gap-x-1.5">
+                      {index > 0 && (
+                        <span aria-hidden="true" className="text-[var(--text-subtle)]">
+                          /
+                        </span>
+                      )}
+                      <a
+                        href={toHashHref(`/blog?tag=${encodeURIComponent(tag)}`)}
+                        className="text-[var(--text-muted)] underline-offset-4 transition-colors duration-150 hover:text-[var(--accent-text)] hover:underline"
+                      >
+                        {tag}
+                      </a>
+                    </span>
+                  ))}
+                </div>
               </>
             )}
           </div>
@@ -129,6 +152,34 @@ export function BlogPost({ slug }: BlogPostProps) {
             </p>
           )}
         </header>
+
+        {post.headings.length >= 2 && (
+          <nav
+            aria-label="Table of contents"
+            className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-3"
+          >
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <List className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>On this page</span>
+            </div>
+            <ul className="space-y-1.5 text-sm">
+              {post.headings.map((heading) => (
+                <li
+                  key={heading.id}
+                  className={heading.level === 3 ? 'pl-4' : undefined}
+                >
+                  <button
+                    type="button"
+                    onClick={() => scrollToHeading(heading.id)}
+                    className="text-left text-[var(--text-secondary)] underline-offset-4 transition-colors duration-150 hover:text-[var(--accent-text)] hover:underline cursor-pointer"
+                  >
+                    {heading.text}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         <MarkdownRenderer blocks={post.blocks} />
       </article>

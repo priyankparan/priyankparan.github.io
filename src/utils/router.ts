@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 export type AppRoute =
   | { page: 'home' }
   | { page: 'about' }
+  | { page: 'experience' }
   | { page: 'projects' }
   | { page: 'project-detail'; slug: string }
   | { page: 'blog' }
@@ -12,13 +13,23 @@ export type AppRoute =
 
 export function normalizeRoutePath(rawHash: string): string {
   const withoutHash = rawHash.replace(/^#/, '');
-  if (!withoutHash || withoutHash === '/') {
+  const pathOnly = withoutHash.split('?')[0] ?? '';
+  if (!pathOnly || pathOnly === '/') {
     return '/';
   }
-  const withLeadingSlash = withoutHash.startsWith('/') ? withoutHash : `/${withoutHash}`;
+  const withLeadingSlash = pathOnly.startsWith('/') ? pathOnly : `/${pathOnly}`;
   return withLeadingSlash.length > 1 && withLeadingSlash.endsWith('/')
     ? withLeadingSlash.slice(0, -1)
     : withLeadingSlash;
+}
+
+export function getHashSearchParams(rawHash: string): URLSearchParams {
+  const withoutHash = rawHash.replace(/^#/, '');
+  const queryIndex = withoutHash.indexOf('?');
+  if (queryIndex === -1) {
+    return new URLSearchParams();
+  }
+  return new URLSearchParams(withoutHash.slice(queryIndex + 1));
 }
 
 export function toHashHref(path: string): string {
@@ -35,6 +46,14 @@ export function navigateTo(path: string): void {
   }
 }
 
+function safeDecodeURIComponent(value: string): string | null {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+}
+
 export function matchRoute(path: string): AppRoute {
   if (path === '/') {
     return { page: 'home' };
@@ -42,11 +61,14 @@ export function matchRoute(path: string): AppRoute {
   if (path === '/about') {
     return { page: 'about' };
   }
+  if (path === '/experience') {
+    return { page: 'experience' };
+  }
   if (path === '/projects') {
     return { page: 'projects' };
   }
   if (path.startsWith('/projects/')) {
-    const slug = decodeURIComponent(path.slice('/projects/'.length));
+    const slug = safeDecodeURIComponent(path.slice('/projects/'.length));
     if (slug && !slug.includes('/')) {
       return { page: 'project-detail', slug };
     }
@@ -55,7 +77,7 @@ export function matchRoute(path: string): AppRoute {
     return { page: 'blog' };
   }
   if (path.startsWith('/blog/')) {
-    const slug = decodeURIComponent(path.slice('/blog/'.length));
+    const slug = safeDecodeURIComponent(path.slice('/blog/'.length));
     if (slug && !slug.includes('/')) {
       return { page: 'blog-post', slug };
     }
@@ -66,21 +88,30 @@ export function matchRoute(path: string): AppRoute {
   return { page: 'not-found', path };
 }
 
-export function useHashRoute(): { path: string; route: AppRoute } {
-  const [path, setPath] = useState<string>(() =>
-    normalizeRoutePath(window.location.hash)
-  );
+export function useHashRoute(): {
+  path: string;
+  search: URLSearchParams;
+  route: AppRoute;
+} {
+  const [rawHash, setRawHash] = useState<string>(() => window.location.hash);
 
   useEffect(() => {
     const handleHashChange = () => {
-      const nextPath = normalizeRoutePath(window.location.hash);
-      setPath(nextPath);
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      const nextRawHash = window.location.hash;
+      const prevPath = normalizeRoutePath(rawHash);
+      const nextPath = normalizeRoutePath(nextRawHash);
+      setRawHash(nextRawHash);
+      if (prevPath !== nextPath) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
     };
 
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+  }, [rawHash]);
 
-  return { path, route: matchRoute(path) };
+  const path = normalizeRoutePath(rawHash);
+  const search = getHashSearchParams(rawHash);
+
+  return { path, search, route: matchRoute(path) };
 }

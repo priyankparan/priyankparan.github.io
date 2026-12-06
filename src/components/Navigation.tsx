@@ -47,7 +47,7 @@ export function Navigation({
   return (
     <nav
       aria-label="Primary navigation"
-      className="hidden md:flex items-center gap-7 text-sm font-medium"
+      className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium"
     >
       {NAV_ITEMS.map((item) => {
         const active = isNavActive(currentPath, item.path);

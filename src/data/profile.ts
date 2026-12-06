@@ -10,9 +10,12 @@ export interface ExperienceEntry {
   title: string;
   organization: string;
   period: string;
-  type: string;
+  type: 'Competition' | 'Internship' | string;
   status: 'Ongoing' | 'Completed';
   summary: string;
+  highlights?: string[];
+  tools?: string[];
+  projectSlug?: string;
 }
 
 export interface EducationEntry {
@@ -117,6 +120,13 @@ export const PROFILE: ProfileConfig = {
       status: 'Ongoing',
       summary:
         'Developing an autonomous vehicle navigation pipeline in CoppeliaSim using Python and OpenCV, covering Bird’s-Eye View lane perception, HSV traffic sign/obstacle detection, Ackermann kinematics, and Stanley lateral control.',
+      highlights: [
+        'Bird’s-Eye View lane perception and perspective transforms using Python and OpenCV.',
+        'HSV color-space filtering for traffic sign and obstacle detection inside CoppeliaSim.',
+        'Ackermann steering kinematics paired with Stanley lateral control.',
+      ],
+      tools: ['Python', 'OpenCV', 'CoppeliaSim', 'Git'],
+      projectSlug: 'niti-vahan-eyantra',
     },
     {
       title: 'In-House Summer Internship Program',
@@ -126,6 +136,12 @@ export const PROFILE: ProfileConfig = {
       status: 'Completed',
       summary:
         'Completed an 8-module hands-on program covering LabVIEW, MATLAB, Robotics & IoT, AI/ML fundamentals, Bioinformatics, UI/UX design, video production, and LaTeX documentation.',
+      highlights: [
+        'Hands-on robotics and IoT lab work alongside embedded ESP32 and Arduino CLI practice.',
+        'Technical engineering modules in LabVIEW, MATLAB, and LaTeX documentation.',
+        'Cross-disciplinary introductory modules covering AI/ML fundamentals, Bioinformatics, UI/UX design, and video production.',
+      ],
+      tools: ['LabVIEW', 'MATLAB', 'Robotics & IoT', 'LaTeX'],
     },
   ],
   interests: [

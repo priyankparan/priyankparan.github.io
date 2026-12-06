@@ -97,12 +97,24 @@ export function MarkdownRenderer({ blocks }: MarkdownRendererProps) {
         switch (block.type) {
           case 'heading': {
             if (block.level === 1) {
-              return <h1 key={key}>{renderInlineText(block.text, key)}</h1>;
+              return (
+                <h1 key={key} id={block.id} className="scroll-mt-24">
+                  {renderInlineText(block.text, key)}
+                </h1>
+              );
             }
             if (block.level === 2) {
-              return <h2 key={key}>{renderInlineText(block.text, key)}</h2>;
+              return (
+                <h2 key={key} id={block.id} className="scroll-mt-24">
+                  {renderInlineText(block.text, key)}
+                </h2>
+              );
             }
-            return <h3 key={key}>{renderInlineText(block.text, key)}</h3>;
+            return (
+              <h3 key={key} id={block.id} className="scroll-mt-24">
+                {renderInlineText(block.text, key)}
+              </h3>
+            );
           }
           case 'paragraph':
             return <p key={key}>{renderInlineText(block.text, key)}</p>;

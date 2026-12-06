@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Download, Eye } from 'lucide-react';
+import { ArrowRight, Download, Eye } from 'lucide-react';
 import { ResumeModal } from '../components/ResumeModal';
 import { SafeImage } from '../components/SafeImage';
 import { SEO } from '../components/SEO';
 import { PROFILE } from '../data/profile';
 import { SKILL_CATEGORIES } from '../data/skills';
+import { toHashHref } from '../utils/router';
 
 export function About() {
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -143,49 +144,62 @@ export function About() {
         </section>
 
         <section className="border-t border-[var(--border-hairline)] pt-12 grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4 space-y-2">
+          <div className="lg:col-span-4 space-y-3">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              Competitions &amp; Internships
+              Experience
             </h2>
             <p className="text-sm text-[var(--text-muted)]">
-              Current robotics competition work and university lab training.
+              Competitions and departmental internship training.
             </p>
+            <a
+              href={toHashHref('/experience')}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-text)] whitespace-nowrap hover:text-[var(--accent-text-hover)]"
+            >
+              <span>View full Experience</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </div>
 
-          <div className="lg:col-span-8 space-y-4">
-            {PROFILE.experiences.map((exp) => (
-              <div
-                key={exp.title}
-                className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-7 space-y-2.5"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-[var(--text-muted)] font-mono tabular-nums">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans font-medium">
-                    <span
-                      className={
-                        exp.status === 'Completed'
-                          ? 'text-[var(--status-success)]'
-                          : 'text-[var(--accent-text)]'
-                      }
-                    >
-                      {exp.status}
-                    </span>
-                    <span aria-hidden="true" className="text-[var(--text-muted)]">
-                      ·
-                    </span>
-                    <span className="text-[var(--text-secondary)]">
-                      {exp.type} · {exp.organization}
-                    </span>
+          <div className="lg:col-span-8">
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] divide-y divide-[var(--border-hairline)] px-6 sm:px-8">
+              {PROFILE.experiences.map((exp) => (
+                <div
+                  key={exp.title}
+                  className="py-5 flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-x-2 text-xs font-medium">
+                      <span
+                        className={
+                          exp.status === 'Completed'
+                            ? 'text-[var(--status-success)]'
+                            : 'text-[var(--accent-text)]'
+                        }
+                      >
+                        {exp.status}
+                      </span>
+                      <span aria-hidden="true" className="text-[var(--text-muted)]">
+                        ·
+                      </span>
+                      <span className="text-[var(--text-secondary)]">
+                        {exp.type} · {exp.organization}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-base font-semibold text-[var(--text-primary)]">
+                      <a
+                        href={toHashHref('/experience')}
+                        className="hover:text-[var(--accent-text)] transition-colors duration-150"
+                      >
+                        {exp.title}
+                      </a>
+                    </h3>
                   </div>
-                  <span>{exp.period}</span>
+                  <span className="font-mono text-xs tabular-nums text-[var(--text-subtle)] shrink-0">
+                    {exp.period}
+                  </span>
                 </div>
-                <h3 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-                  {exp.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {exp.summary}
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </section>
 

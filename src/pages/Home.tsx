@@ -105,6 +105,94 @@ export function Home() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-2">
               <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+                Experience
+              </h2>
+              <p className="max-w-2xl text-sm sm:text-base text-[var(--text-muted)]">
+                Competitions and hands-on departmental internship training.
+              </p>
+            </div>
+
+            <a
+              href={toHashHref('/experience')}
+              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-[var(--accent-text)] whitespace-nowrap hover:text-[var(--accent-text-hover)]"
+            >
+              <span>All experience</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {PROFILE.experiences.map((exp) => (
+              <article
+                key={exp.title}
+                className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 space-y-4 transition-colors duration-150 hover:border-[var(--border-strong)]"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-[var(--text-muted)] font-mono tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-2 font-sans font-medium">
+                      <span
+                        className={
+                          exp.status === 'Completed'
+                            ? 'text-[var(--status-success)]'
+                            : 'text-[var(--accent-text)]'
+                        }
+                      >
+                        {exp.status}
+                      </span>
+                      <span aria-hidden="true" className="text-[var(--text-muted)]">
+                        ·
+                      </span>
+                      <span className="text-[var(--text-secondary)]">
+                        {exp.type} · {exp.organization}
+                      </span>
+                    </div>
+                    <span>{exp.period}</span>
+                  </div>
+
+                  <h3 className="font-display text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+                    <a
+                      href={toHashHref('/experience')}
+                      className="hover:text-[var(--accent-text)] transition-colors duration-150"
+                    >
+                      {exp.title}
+                    </a>
+                  </h3>
+
+                  <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {exp.summary}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
+                  {exp.tools && exp.tools.length > 0 ? (
+                    <span className="font-mono text-xs text-[var(--text-muted)]">
+                      {exp.tools.join(' · ')}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
+
+                  <a
+                    href={toHashHref(
+                      exp.projectSlug ? `/projects/${exp.projectSlug}` : '/experience'
+                    )}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-text)] whitespace-nowrap hover:text-[var(--accent-text-hover)]"
+                  >
+                    <span>{exp.projectSlug ? 'View project' : 'Details'}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20 space-y-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-2">
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
                 Featured Work &amp; Learning
               </h2>
               <p className="max-w-2xl text-sm sm:text-base text-[var(--text-muted)]">
@@ -129,7 +217,7 @@ export function Home() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+      <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20 space-y-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-2">
@@ -164,7 +252,7 @@ export function Home() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55">
+      <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
           <GitHubRepositories limit={3} />
         </div>

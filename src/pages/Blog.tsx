@@ -1,14 +1,41 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { BlogCard } from '../components/BlogCard';
 import { SEO } from '../components/SEO';
 import { getAllBlogTags, getPublishedPosts } from '../utils/blog';
+import { toHashHref } from '../utils/router';
 
-export function Blog() {
+interface BlogProps {
+  initialTag?: string | null;
+}
+
+export function Blog({ initialTag }: BlogProps) {
   const posts = getPublishedPosts();
   const tags = getAllBlogTags(posts);
-  const [selectedTag, setSelectedTag] = useState<string>('all');
+  const validInitialTag =
+    initialTag && tags.includes(initialTag) ? initialTag : 'all';
+
+  const [selectedTag, setSelectedTag] = useState<string>(validInitialTag);
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  useEffect(() => {
+    setSelectedTag(initialTag && tags.includes(initialTag) ? initialTag : 'all');
+  }, [initialTag, tags.join('|')]);
+
+  const selectTag = (nextTag: string) => {
+    setSelectedTag(nextTag);
+    const targetHash =
+      nextTag === 'all'
+        ? toHashHref('/blog')
+        : toHashHref(`/blog?tag=${encodeURIComponent(nextTag)}`);
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+  };
+
+  const handleCardTagClick = (tag: string) => {
+    selectTag(selectedTag === tag ? 'all' : tag);
+  };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -52,7 +79,7 @@ export function Blog() {
             >
               <button
                 type="button"
-                onClick={() => setSelectedTag('all')}
+                onClick={() => selectTag('all')}
                 aria-pressed={selectedTag === 'all'}
                 className={`min-h-9 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                   selectedTag === 'all'
@@ -66,7 +93,7 @@ export function Blog() {
                 <button
                   key={tag}
                   type="button"
-                  onClick={() => setSelectedTag(tag)}
+                  onClick={() => selectTag(tag)}
                   aria-pressed={selectedTag === tag}
                   className={`min-h-9 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                     selectedTag === tag
@@ -118,7 +145,12 @@ export function Blog() {
         {visiblePosts.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2">
             {visiblePosts.map((post) => (
-              <BlogCard key={post.slug} post={post} />
+              <BlogCard
+                key={post.slug}
+                post={post}
+                activeTag={selectedTag}
+                onTagClick={handleCardTagClick}
+              />
             ))}
           </div>
         ) : (
@@ -133,7 +165,7 @@ export function Blog() {
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedTag('all');
+                  selectTag('all');
                   setSearchQuery('');
                 }}
                 className="inline-flex min-h-10 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"

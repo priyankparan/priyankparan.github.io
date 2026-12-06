@@ -9,8 +9,14 @@ export interface BlogPostMeta {
   readingTimeMinutes: number;
 }
 
+export interface BlogHeading {
+  id: string;
+  level: 1 | 2 | 3;
+  text: string;
+}
+
 export type MarkdownBlock =
-  | { type: 'heading'; level: 1 | 2 | 3; text: string }
+  | { type: 'heading'; level: 1 | 2 | 3; text: string; id: string }
   | { type: 'paragraph'; text: string }
   | { type: 'code'; language: string; code: string }
   | { type: 'list'; ordered: boolean; items: string[] }
@@ -21,6 +27,7 @@ export type MarkdownBlock =
 
 export interface BlogPost extends BlogPostMeta {
   blocks: MarkdownBlock[];
+  headings: BlogHeading[];
   searchableText: string;
 }
 
@@ -160,9 +167,20 @@ function splitTableRow(line: string): string[] {
     .map((cell) => cell.trim());
 }
 
+function slugifyHeading(text: string): string {
+  const base = text
+    .toLowerCase()
+    .replace(/[`*_~]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
+  return base || 'section';
+}
+
 export function parseMarkdownBlocks(markdown: string): MarkdownBlock[] {
   const lines = markdown.split(/\r?\n/);
   const blocks: MarkdownBlock[] = [];
+  const headingCounts = new Map<string, number>();
   let index = 0;
 
   while (index < lines.length) {
@@ -200,7 +218,12 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlock[] {
     const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
     if (headingMatch) {
       const level = headingMatch[1].length as 1 | 2 | 3;
-      blocks.push({ type: 'heading', level, text: headingMatch[2].trim() });
+      const text = headingMatch[2].trim();
+      const baseSlug = slugifyHeading(text);
+      const count = headingCounts.get(baseSlug) ?? 0;
+      headingCounts.set(baseSlug, count + 1);
+      const id = count === 0 ? baseSlug : `${baseSlug}-${count + 1}`;
+      blocks.push({ type: 'heading', level, text, id });
       index += 1;
       continue;
     }
@@ -308,6 +331,14 @@ const ALL_POSTS: BlogPost[] = Object.entries(rawBlogFiles).map(([filePath, raw])
   const fileName = filePath.split('/').pop() ?? 'post.md';
   const slug = fileName.replace(/\.md$/i, '');
   const { data, body } = parseFrontmatter(raw);
+  const blocks = parseMarkdownBlocks(body);
+  const headings: BlogHeading[] = blocks
+    .filter(
+      (block): block is Extract<MarkdownBlock, { type: 'heading' }> =>
+        block.type === 'heading' && (block.level === 2 || block.level === 3)
+    )
+    .map(({ id, level, text }) => ({ id, level, text }));
+
   return {
     slug,
     title: data.title,
@@ -317,7 +348,8 @@ const ALL_POSTS: BlogPost[] = Object.entries(rawBlogFiles).map(([filePath, raw])
     tags: data.tags,
     draft: data.draft,
     readingTimeMinutes: estimateReadingMinutes(body),
-    blocks: parseMarkdownBlocks(body),
+    blocks,
+    headings,
     searchableText: `${data.title} ${data.description} ${data.tags.join(' ')} ${body}`.toLowerCase(),
   };
 });

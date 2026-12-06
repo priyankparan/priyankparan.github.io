@@ -5,6 +5,7 @@ import { About } from './pages/About';
 import { Blog } from './pages/Blog';
 import { BlogPost } from './pages/BlogPost';
 import { Contact } from './pages/Contact';
+import { Experience } from './pages/Experience';
 import { Home } from './pages/Home';
 import { ProjectDetails } from './pages/ProjectDetails';
 import { Projects } from './pages/Projects';
@@ -47,7 +48,7 @@ function NotFoundView() {
 }
 
 export default function App() {
-  const { path, route } = useHashRoute();
+  const { path, search, route } = useHashRoute();
 
   const renderPage = () => {
     switch (route.page) {
@@ -55,12 +56,14 @@ export default function App() {
         return <Home />;
       case 'about':
         return <About />;
+      case 'experience':
+        return <Experience />;
       case 'projects':
         return <Projects />;
       case 'project-detail':
         return <ProjectDetails slug={route.slug} />;
       case 'blog':
-        return <Blog />;
+        return <Blog initialTag={search.get('tag')} />;
       case 'blog-post':
         return <BlogPost slug={route.slug} />;
       case 'contact':
