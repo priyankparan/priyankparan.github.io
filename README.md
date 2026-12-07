@@ -1,37 +1,74 @@
 # Priyank Paran Kalita — Engineering Portfolio
 
-Static, frontend-only engineering portfolio built with React, TypeScript, and Vite for deployment to GitHub Pages (`priyankparan.github.io`).
+Welcome to the source repository for my personal engineering portfolio.
 
-## Features
+I am **Priyank Paran Kalita**, a B.Tech **Electronics & Communication Engineering (ECE)** student at **Gauhati University Institute of Science and Technology (GUIST)** (`2025 – 2029`). This site documents my coursework, robotics simulations, digital/VLSI study notes, lab hardware work, and technical writing.
 
-- **Pages**: Home (`#/`), About (`#/about`), Experience (`#/experience`), Projects (`#/projects`), Project Details (`#/projects/:slug`), Blog (`#/blog`), Article Reader (`#/blog/:slug`), and Contact (`#/contact`).
-- **GitHub Pages Safe Routing**: Uses hash-based routing (`#/...`) and `base: '/'` in `vite.config.ts` so page refreshes on nested routes never return 404 errors.
-- **Unauthenticated GitHub Integration**: Fetches public repositories directly from the public GitHub REST API without any token, secret, or backend server, with `sessionStorage` caching and graceful fallback states.
-- **Markdown Blog**: Articles under `src/content/blog/` support YAML frontmatter (`title`, `date`, `description`, `tags`, `draft`) and safe React rendering.
+---
 
-## Local Development
+## What Visitors Will Find
+
+- **Home (`#/`)**: Quick overview of who I am, education status, technical interests, resume access, experience highlights, skills, featured projects, latest notes, and public GitHub repositories.
+- **About (`#/about`)**: Academic background, completed coursework, CBSE schooling, categorized skills & tools, and technical focus areas.
+- **Experience (`#/experience`)**: Active competitions (including **e-Yantra Robotics Competition eYRC 2026–27 — Niti Vahan**) and completed departmental internships (**GU ECE In-House Summer Internship**).
+- **Projects (`#/projects`)**: Simulation pipelines and hardware learning repositories, labeled honestly by current status (`In progress`, `Completed`, `Planned`).
+- **Blog (`#/blog`)**: Technical notes on digital design, RTL verification, robotics simulation, and Linux tooling, with keyword search, topic filters, reading time estimates, Table of Contents, and copyable code snippets.
+- **Resume & Contact (`#/contact`)**: In-browser PDF resume preview/download (`Priyank - Resume.pdf`) and direct contact links (`priyankparan.kalita@gmail.com`).
+
+> **Zero-backend & lightweight**: Built entirely as static files (React + TypeScript + Vite + Tailwind CSS) with Light & Dark mode support, no tracking cookies, and no database or server secrets.
+
+---
+
+## Developer & Maintainer Guide
+
+### 1. Project Structure
+
+```text
+├── public/
+│   ├── documents/Priyank - Resume.pdf   # Resume PDF shown in modal & download
+│   ├── images/profile/profile.jpg       # Portrait photo
+│   ├── images/og-preview.jpg            # Social share card (1200×630)
+│   ├── robots.txt
+│   └── sitemap.xml
+├── src/
+│   ├── content/blog/*.md                # Markdown blog posts
+│   ├── data/
+│   │   ├── navigation.ts                # Header & footer nav links
+│   │   ├── profile.ts                   # Bio, education, coursework, experience, resume/photo paths
+│   │   ├── projects.ts                  # Project cards & detail page content
+│   │   ├── skills.ts                    # Categorized skills & tools
+│   │   └── social-links.ts              # Public profile links
+│   ├── components/                      # Header, Footer, ResumeModal, SafeImage, MarkdownRenderer, SEO
+│   ├── pages/                           # Home, About, Experience, Projects, ProjectDetails, Blog, BlogPost, Contact
+│   ├── styles/                          # CSS design tokens (variables.css) & global styles
+│   └── utils/                           # Hash router, blog AST parser, GitHub API client, asset URL resolver, theme
+└── .github/workflows/deploy.yml         # Automated GitHub Pages build & deploy
+```
+
+### 2. Local Development
+
+Requires **Node.js 20+** and **npm**:
 
 ```bash
 npm install
-npm run dev
+npm run dev      # Starts dev server at http://localhost:3000
 ```
 
-Verify TypeScript and production output:
+Run checks before pushing:
 
 ```bash
-npm run lint
-npm run build
+npm run lint     # TypeScript type-check (tsc --noEmit)
+npm run build    # Builds production static files into dist/
 ```
 
-## Updating Content
+### 3. Updating Content
 
-- **Profile, education, interests, GitHub username, placeholder email**: edit `src/data/profile.ts`.
-- **Social links**: edit `src/data/social-links.ts`.
-- **Skills**: edit `src/data/skills.ts`.
-- **Projects**: add or update entries in `src/data/projects.ts` and place optional screenshots under `public/images/projects/<slug>/`.
-- **Resume PDF**: replace `public/documents/Priyank - Resume.pdf` (or update `resumePath` in `src/data/profile.ts`).
-- **Profile photo**: place your portrait at `public/images/profile/profile.jpg`.
-- **Blog posts**: create a new `.md` file under `src/content/blog/` with frontmatter:
+- **Bio, Education, Grades, Experience, Resume/Photo paths**: Edit `src/data/profile.ts`.
+- **Skills & Tools**: Edit `src/data/skills.ts`.
+- **Projects**: Add or update items in `src/data/projects.ts` (optional screenshots go in `public/images/projects/<slug>/`).
+- **Social Links**: Edit `src/data/social-links.ts` (leave `url: ''` to hide any entry).
+- **Resume / Portrait**: Replace `public/documents/Priyank - Resume.pdf` or `public/images/profile/profile.jpg` using the same filenames.
+- **New Blog Post**: Add a `.md` file in `src/content/blog/` with frontmatter:
 
 ```markdown
 ---
@@ -43,12 +80,13 @@ tags:
   - VLSI
 draft: true
 ---
+
+Write your post here. Use `##` and `###` headings to populate the automatic Table of Contents.
 ```
 
-Set `draft: true` while writing; change it to `false` when ready to publish.
+Set `draft: false` when ready to publish.
 
-## GitHub Pages Deployment
+### 4. Deployment & Custom Domains
 
-1. Push this repository to `priyankparan/priyankparan.github.io` (make sure `package-lock.json` is committed so `npm ci` runs in GitHub Actions).
-2. Open **Settings → Pages** in the repository and set **Source** to **GitHub Actions**.
-3. Pushes to `main` automatically run `.github/workflows/deploy.yml` and publish `dist/`.
+- **GitHub Pages (Free)**: Push to `main`, ensure **Settings → Pages → Source** is set to **GitHub Actions**, and `.github/workflows/deploy.yml` builds and publishes `dist/`. `vite.config.ts` automatically picks `/` for `<user>.github.io` repos or `/<repo>/` for project repos (like `Website`).
+- **Custom Domain**: If you connect a custom domain in **Settings → Pages → Custom domain** (or host on Cloudflare Pages / Vercel / Netlify), update `vite.config.ts` so `base` is always `'/'`.
