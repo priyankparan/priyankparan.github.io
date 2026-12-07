@@ -325,7 +325,7 @@ export function Home() {
 
       <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
-          <GitHubRepositories limit={3} />
+          <GitHubRepositories />
         </div>
       </section>
 

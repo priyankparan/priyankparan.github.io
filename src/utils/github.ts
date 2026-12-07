@@ -38,36 +38,6 @@ interface RawGitHubRepo {
   archived: boolean;
 }
 
-const CACHE_TTL_MS = 10 * 60 * 1000;
-
-function readCachedRepos(username: string): GitHubRepo[] | null {
-  try {
-    const raw = sessionStorage.getItem(`gh_repos_${username}`);
-    if (!raw) {
-      return null;
-    }
-    const parsed = JSON.parse(raw) as { timestamp: number; repos: GitHubRepo[] };
-    if (Date.now() - parsed.timestamp > CACHE_TTL_MS) {
-      sessionStorage.removeItem(`gh_repos_${username}`);
-      return null;
-    }
-    return parsed.repos;
-  } catch {
-    return null;
-  }
-}
-
-function writeCachedRepos(username: string, repos: GitHubRepo[]): void {
-  try {
-    sessionStorage.setItem(
-      `gh_repos_${username}`,
-      JSON.stringify({ timestamp: Date.now(), repos })
-    );
-  } catch {
-    // Ignore storage quota or private browsing errors
-  }
-}
-
 export async function fetchPublicRepositories(
   username: string,
   pinnedRepositories: string[] = [],
@@ -78,24 +48,20 @@ export async function fetchPublicRepositories(
     return {
       status: 'error',
       repos: [],
-      message: 'No GitHub username is configured in src/data/profile.ts.',
+      message: 'GitHub username is not configured.',
     };
   }
 
-  const cached = readCachedRepos(cleanUser);
-  if (cached) {
-    return cached.length > 0
-      ? { status: 'success', repos: cached }
-      : { status: 'empty', repos: [] };
-  }
-
   try {
+    // Public GitHub REST endpoint only returns currently public repositories;
+    // any repo toggled to private is omitted automatically and newly public repos appear.
     const endpoint = `https://api.github.com/users/${encodeURIComponent(
       cleanUser
-    )}/repos?sort=updated&per_page=15&type=owner`;
+    )}/repos?sort=updated&per_page=100&type=owner`;
 
     const response = await fetch(endpoint, {
       method: 'GET',
+      cache: 'no-store',
       headers: {
         Accept: 'application/vnd.github+json',
       },
@@ -148,13 +114,12 @@ export async function fetchPublicRepositories(
         if (a.isPinned !== b.isPinned) {
           return a.isPinned ? -1 : 1;
         }
-        if (a.stars !== b.stars) {
-          return b.stars - a.stars;
+        const dateOrder = b.updatedAt.localeCompare(a.updatedAt);
+        if (dateOrder !== 0) {
+          return dateOrder;
         }
-        return b.updatedAt.localeCompare(a.updatedAt);
+        return b.stars - a.stars;
       });
-
-    writeCachedRepos(cleanUser, normalized);
 
     if (normalized.length === 0) {
       return { status: 'empty', repos: [] };

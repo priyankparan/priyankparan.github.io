@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, RefreshCw, Star } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import {
@@ -7,38 +7,87 @@ import {
 } from '../utils/github';
 
 interface GitHubRepositoriesProps {
-  limit?: number;
+  initialLimit?: number;
 }
 
-export function GitHubRepositories({ limit = 6 }: GitHubRepositoriesProps) {
+const AUTO_REFRESH_INTERVAL_MS = 90_000;
+const FOCUS_REVALIDATE_THROTTLE_MS = 15_000;
+
+export function GitHubRepositories({ initialLimit = 6 }: GitHubRepositoriesProps) {
   const [result, setResult] = useState<GitHubReposResult>({
     status: 'loading',
     repos: [],
   });
-  const [reloadToken, setReloadToken] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const lastFetchedAtRef = useRef<number>(0);
 
   const profileUrl = `https://github.com/${PROFILE.githubUsername}`;
 
-  const loadRepos = useCallback((signal?: AbortSignal) => {
-    setResult({ status: 'loading', repos: [] });
-    fetchPublicRepositories(
-      PROFILE.githubUsername,
-      PROFILE.pinnedRepositories,
-      signal
-    ).then((next) => {
-      if (!signal?.aborted) {
-        setResult(next);
+  const loadRepos = useCallback(
+    async (options?: { background?: boolean; signal?: AbortSignal }) => {
+      const isBackground = options?.background ?? false;
+      if (isBackground) {
+        setIsRefreshing(true);
+      } else {
+        setResult({ status: 'loading', repos: [] });
       }
-    });
-  }, []);
+
+      const next = await fetchPublicRepositories(
+        PROFILE.githubUsername,
+        PROFILE.pinnedRepositories,
+        options?.signal
+      );
+
+      if (options?.signal?.aborted) {
+        return;
+      }
+
+      setIsRefreshing(false);
+
+      if (isBackground && (next.status === 'rate-limited' || next.status === 'error')) {
+        return;
+      }
+
+      lastFetchedAtRef.current = Date.now();
+      setResult(next);
+    },
+    []
+  );
 
   useEffect(() => {
     const controller = new AbortController();
-    loadRepos(controller.signal);
-    return () => controller.abort();
-  }, [loadRepos, reloadToken]);
+    void loadRepos({ background: false, signal: controller.signal });
 
-  const visibleRepos = result.repos.slice(0, limit);
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void loadRepos({ background: true });
+      }
+    }, AUTO_REFRESH_INTERVAL_MS);
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState !== 'visible') {
+        return;
+      }
+      if (Date.now() - lastFetchedAtRef.current < FOCUS_REVALIDATE_THROTTLE_MS) {
+        return;
+      }
+      void loadRepos({ background: true });
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+
+    return () => {
+      controller.abort();
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+    };
+  }, [loadRepos]);
+
+  const hasMoreRepos = result.repos.length > initialLimit;
+  const visibleRepos = showAll ? result.repos : result.repos.slice(0, initialLimit);
 
   return (
     <div className="space-y-6">
@@ -48,7 +97,7 @@ export function GitHubRepositories({ limit = 6 }: GitHubRepositoriesProps) {
             Public GitHub Repositories
           </h2>
           <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-[var(--text-muted)]">
-            Public repositories under{' '}
+            Live public repositories under{' '}
             <span className="font-mono text-[var(--text-primary)]">
               @{PROFILE.githubUsername}
             </span>
@@ -56,15 +105,31 @@ export function GitHubRepositories({ limit = 6 }: GitHubRepositoriesProps) {
           </p>
         </div>
 
-        <a
-          href={profileUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] whitespace-nowrap transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
-        >
-          <span>View GitHub Profile</span>
-          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-        </a>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => void loadRepos({ background: result.status === 'success' })}
+            disabled={isRefreshing || result.status === 'loading'}
+            aria-label="Refresh public GitHub repositories"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] whitespace-nowrap transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] disabled:opacity-60 cursor-pointer"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            <span>Refresh</span>
+          </button>
+
+          <a
+            href={profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] whitespace-nowrap transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
+          >
+            <span>View GitHub Profile</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
       </div>
 
       {result.status === 'loading' && (
@@ -73,7 +138,7 @@ export function GitHubRepositories({ limit = 6 }: GitHubRepositoriesProps) {
           aria-busy="true"
           aria-label="Loading public GitHub repositories"
         >
-          {Array.from({ length: Math.min(limit, 3) }).map((_, idx) => (
+          {Array.from({ length: 3 }).map((_, idx) => (
             <div
               key={idx}
               className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 space-y-3"
@@ -119,7 +184,7 @@ export function GitHubRepositories({ limit = 6 }: GitHubRepositoriesProps) {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
-              onClick={() => setReloadToken((n) => n + 1)}
+              onClick={() => void loadRepos({ background: false })}
               className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] whitespace-nowrap hover:bg-[var(--bg-subtle)] cursor-pointer"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
@@ -139,51 +204,68 @@ export function GitHubRepositories({ limit = 6 }: GitHubRepositoriesProps) {
       )}
 
       {result.status === 'success' && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleRepos.map((repo) => (
-            <article
-              key={repo.id}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 transition-colors duration-150 hover:border-[var(--border-strong)]"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-                  <span className="font-mono">
-                    {repo.isPinned ? 'Featured repository' : 'Public repository'}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                    <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{repo.stars}</span>
-                  </span>
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleRepos.map((repo) => (
+              <article
+                key={repo.id}
+                className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 transition-colors duration-150 hover:border-[var(--border-strong)]"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+                    <span className="font-mono">
+                      {repo.isPinned ? 'Featured repository' : 'Public repository'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                      <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{repo.stars}</span>
+                    </span>
+                  </div>
+
+                  <h3 className="font-display text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+                    <a
+                      href={repo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 hover:text-[var(--accent-text)] transition-colors duration-150"
+                    >
+                      <span>{repo.name}</span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  </h3>
+
+                  <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {repo.description ?? 'Public source repository on GitHub.'}
+                  </p>
                 </div>
 
-                <h3 className="font-display text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-                  <a
-                    href={repo.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-[var(--accent-text)] transition-colors duration-150"
-                  >
-                    <span>{repo.name}</span>
-                    <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </a>
-                </h3>
+                <div className="mt-5 pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 text-xs text-[var(--text-muted)] font-mono tabular-nums">
+                  <span>{repo.language ?? 'Documentation / Mixed'}</span>
+                  <span>
+                    Updated{' '}
+                    {new Date(repo.updatedAt).toLocaleDateString('en-US', {
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
 
-                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {repo.description ?? 'Public source repository on GitHub.'}
-                </p>
-              </div>
-
-              <div className="mt-5 pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 text-xs text-[var(--text-muted)] font-mono tabular-nums">
-                <span>{repo.language ?? 'Documentation / Mixed'}</span>
-                <span>
-                  Updated {new Date(repo.updatedAt).toLocaleDateString('en-US', {
-                    month: 'short',
-                    year: 'numeric',
-                  })}
-                </span>
-              </div>
-            </article>
-          ))}
+          {hasMoreRepos && (
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowAll((prev) => !prev)}
+                className="inline-flex min-h-10 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)] cursor-pointer"
+              >
+                {showAll
+                  ? `Show fewer repositories`
+                  : `Show all ${result.repos.length} public repositories`}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { BlogCard } from '../components/BlogCard';
 import { SEO } from '../components/SEO';
@@ -17,10 +17,34 @@ export function Blog({ initialTag }: BlogProps) {
 
   const [selectedTag, setSelectedTag] = useState<string>(validInitialTag);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setSelectedTag(initialTag && tags.includes(initialTag) ? initialTag : 'all');
   }, [initialTag, tags.join('|')]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      searchInputRef.current?.focus();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const selectTag = (nextTag: string) => {
     setSelectedTag(nextTag);
@@ -38,11 +62,13 @@ export function Blog({ initialTag }: BlogProps) {
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  const searchTerms = normalizedQuery ? normalizedQuery.split(/\s+/) : [];
 
   const visiblePosts = posts.filter((post) => {
     const matchesTag = selectedTag === 'all' || post.tags.includes(selectedTag);
     const matchesQuery =
-      !normalizedQuery || post.searchableText.includes(normalizedQuery);
+      searchTerms.length === 0 ||
+      searchTerms.every((term) => post.searchableText.includes(term));
     return matchesTag && matchesQuery;
   });
 
@@ -63,74 +89,100 @@ export function Blog({ initialTag }: BlogProps) {
           </h1>
         </div>
 
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          {tags.length > 0 && (
-            <div
-              role="group"
-              aria-label="Filter articles by topic"
-              className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 self-start"
-            >
+        <div className="space-y-4">
+          <div className="relative w-full">
+            <label htmlFor="blog-search" className="sr-only">
+              Search blog articles by title or keywords
+            </label>
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-muted)]"
+              aria-hidden="true"
+            />
+            <input
+              ref={searchInputRef}
+              id="blog-search"
+              type="text"
+              role="searchbox"
+              autoComplete="off"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape' && searchQuery) {
+                  event.preventDefault();
+                  setSearchQuery('');
+                }
+              }}
+              placeholder="Search by title or keywords..."
+              className="min-h-12 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] pl-11 pr-12 py-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+            />
+            {searchQuery ? (
               <button
                 type="button"
-                onClick={() => selectTag('all')}
-                aria-pressed={selectedTag === 'all'}
-                className={`min-h-9 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                  selectedTag === 'all'
-                    ? 'bg-[var(--bg-tab-active)] text-[var(--text-primary)] shadow-xs'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                }`}
+                onClick={() => {
+                  setSearchQuery('');
+                  searchInputRef.current?.focus();
+                }}
+                aria-label="Clear search query"
+                className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
               >
-                All topics
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
-              {tags.map((tag) => (
+            ) : (
+              <kbd
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:inline-flex h-6 items-center rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 font-mono text-xs text-[var(--text-subtle)]"
+              >
+                /
+              </kbd>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            {tags.length > 0 ? (
+              <div
+                role="group"
+                aria-label="Filter articles by topic"
+                className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 self-start"
+              >
                 <button
-                  key={tag}
                   type="button"
-                  onClick={() => selectTag(tag)}
-                  aria-pressed={selectedTag === tag}
+                  onClick={() => selectTag('all')}
+                  aria-pressed={selectedTag === 'all'}
                   className={`min-h-9 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                    selectedTag === tag
+                    selectedTag === 'all'
                       ? 'bg-[var(--bg-tab-active)] text-[var(--text-primary)] shadow-xs'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {tag}
+                  All topics
                 </button>
-              ))}
-            </div>
-          )}
+                {tags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => selectTag(tag)}
+                    aria-pressed={selectedTag === tag}
+                    className={`min-h-9 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+                      selectedTag === tag
+                        ? 'bg-[var(--bg-tab-active)] text-[var(--text-primary)] shadow-xs'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div />
+            )}
 
-          <div className="flex items-center gap-4 w-full lg:w-auto">
-            <div className="relative flex-1 lg:w-72">
-              <label htmlFor="blog-search" className="sr-only">
-                Search blog articles
-              </label>
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
-                aria-hidden="true"
-              />
-              <input
-                id="blog-search"
-                type="search"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search notes (e.g. Verilog, Git)..."
-                className="min-h-10 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] pl-9 pr-9 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search query"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-
-            <span className="font-mono text-xs tabular-nums text-[var(--text-muted)] whitespace-nowrap shrink-0">
-              {visiblePosts.length} {visiblePosts.length === 1 ? 'article' : 'articles'}
+            <span
+              aria-live="polite"
+              className="font-mono text-xs tabular-nums text-[var(--text-muted)] whitespace-nowrap shrink-0"
+            >
+              {hasActiveFilters
+                ? `${visiblePosts.length} of ${posts.length} ${posts.length === 1 ? 'article' : 'articles'}`
+                : `${posts.length} ${posts.length === 1 ? 'article' : 'articles'}`}
             </span>
           </div>
         </div>
