@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { resolveAssetUrl } from '../utils/assets';
 
 export type SafeImageVariant = 'profile' | 'niti-vahan-eyantra' | 'vlsi-learning' | 'generic';
 
@@ -187,7 +188,7 @@ export function SafeImage({
       className={`overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] ${className}`}
     >
       <img
-        src={src}
+        src={resolveAssetUrl(src)}
         alt={alt}
         referrerPolicy="no-referrer"
         loading="lazy"

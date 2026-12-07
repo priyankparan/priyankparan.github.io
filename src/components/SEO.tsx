@@ -23,8 +23,10 @@ export function SEO({ title, description }: SEOProps) {
 
   useEffect(() => {
     const currentOrigin = window.location.origin;
+    const base = import.meta.env.BASE_URL || '/';
+    const normalizedBase = base.endsWith('/') ? base : `${base}/`;
     const basePageUrl = `${currentOrigin}${window.location.pathname}`;
-    const ogImageUrl = `${currentOrigin}/images/og-preview.jpg`;
+    const ogImageUrl = `${currentOrigin}${normalizedBase}images/og-preview.jpg`;
 
     document.title = fullTitle;
     setMetaContent('meta[name="description"]', resolvedDescription);

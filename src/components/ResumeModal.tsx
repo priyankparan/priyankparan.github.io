@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { ArrowUpRight, Download, X } from 'lucide-react';
 import { PROFILE } from '../data/profile';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface ResumeModalProps {
   open: boolean;
@@ -33,6 +34,8 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
     return null;
   }
 
+  const resumeUrl = resolveAssetUrl(PROFILE.resumePath);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 sm:p-6 backdrop-blur-xs"
@@ -60,7 +63,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
 
           <div className="flex items-center gap-2 shrink-0">
             <a
-              href={PROFILE.resumePath}
+              href={resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] whitespace-nowrap transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
@@ -70,7 +73,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
             </a>
 
             <a
-              href={PROFILE.resumePath}
+              href={resumeUrl}
               download={PROFILE.resumeFileName}
               className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-medium text-white whitespace-nowrap transition-colors duration-150 hover:bg-[var(--accent-primary-hover)]"
             >
@@ -91,7 +94,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
 
         <div className="flex-1 bg-[var(--bg-subtle)] p-3 sm:p-4">
           <iframe
-            src={PROFILE.resumePath}
+            src={resumeUrl}
             title={`${PROFILE.name} Resume PDF`}
             className="h-full w-full rounded-xl border border-[var(--border-hairline)] bg-white"
           />

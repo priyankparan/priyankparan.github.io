@@ -5,6 +5,7 @@ import { SafeImage } from '../components/SafeImage';
 import { SEO } from '../components/SEO';
 import { PROFILE } from '../data/profile';
 import { SKILL_CATEGORIES } from '../data/skills';
+import { resolveAssetUrl } from '../utils/assets';
 import { toHashHref } from '../utils/router';
 
 export function About() {
@@ -47,7 +48,7 @@ export function About() {
               </button>
 
               <a
-                href={PROFILE.resumePath}
+                href={resolveAssetUrl(PROFILE.resumePath)}
                 download={PROFILE.resumeFileName}
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] whitespace-nowrap transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
               >
