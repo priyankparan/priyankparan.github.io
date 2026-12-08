@@ -8,6 +8,7 @@ export type AppRoute =
   | { page: 'project-detail'; slug: string }
   | { page: 'blog' }
   | { page: 'blog-post'; slug: string }
+  | { page: 'now' }
   | { page: 'contact' }
   | { page: 'not-found'; path: string };
 
@@ -81,6 +82,9 @@ export function matchRoute(path: string): AppRoute {
     if (slug && !slug.includes('/')) {
       return { page: 'blog-post', slug };
     }
+  }
+  if (path === '/now') {
+    return { page: 'now' };
   }
   if (path === '/contact') {
     return { page: 'contact' };

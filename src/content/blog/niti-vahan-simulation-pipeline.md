@@ -9,7 +9,7 @@ tags:
 draft: false
 ---
 
-As part of **Team 2383** in the **e-Yantra Robotics Competition (eYRC 2026–27)** under the **Niti Vahan** theme, I am working in the simulation stage to build an autonomous navigation pipeline inside **CoppeliaSim** using Python and OpenCV. Keeping perception and control modular in simulation makes it much easier to isolate camera geometry issues from steering dynamics before physical hardware is involved.
+As part of **Team 2383** in the **e-Yantra Robotics Competition (eYRC 2026–27)** under the **Niti Vahan** theme, these notes document the autonomous navigation pipeline built inside **CoppeliaSim** using Python and OpenCV for Stage 1. Keeping perception and control modular in simulation made it much easier to isolate camera geometry issues from steering dynamics before moving into Stage 2.
 
 ## Bird's-Eye View lane perception
 
@@ -48,6 +48,6 @@ def stanley_steering(heading_error: float, cross_track_error: float, speed: floa
     return max(-max_steer, min(max_steer, delta))
 ```
 
-## Current simulation status
+## Stage 1 status & transition to Stage 2
 
-This stack is actively being tuned and verified inside **CoppeliaSim** for Team 2383 and has not yet been deployed onto physical hardware. Next steps focus on tightening recovery behavior through sharp turns and synchronizing sign-triggered state transitions cleanly with speed control.
+Team 2383 passed the Stage 1 simulation evaluation with this CoppeliaSim pipeline and is now working on Stage 2 of eYRC 2026–27.

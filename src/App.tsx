@@ -7,6 +7,7 @@ import { BlogPost } from './pages/BlogPost';
 import { Contact } from './pages/Contact';
 import { Experience } from './pages/Experience';
 import { Home } from './pages/Home';
+import { Now } from './pages/Now';
 import { ProjectDetails } from './pages/ProjectDetails';
 import { Projects } from './pages/Projects';
 import { toHashHref, useHashRoute } from './utils/router';
@@ -66,6 +67,8 @@ export default function App() {
         return <Blog initialTag={search.get('tag')} />;
       case 'blog-post':
         return <BlogPost slug={route.slug} />;
+      case 'now':
+        return <Now />;
       case 'contact':
         return <Contact />;
       case 'not-found':

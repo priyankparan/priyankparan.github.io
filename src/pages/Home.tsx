@@ -126,6 +126,15 @@ export function Home() {
                     </li>
                   ))}
                 </ul>
+                <div className="pt-1">
+                  <a
+                    href={toHashHref('/now')}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)] hover:text-[var(--accent-text-hover)]"
+                  >
+                    <span>Engineering log (/now)</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             </div>
           </aside>

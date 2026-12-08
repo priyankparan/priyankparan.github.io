@@ -37,7 +37,7 @@ const rawBlogFiles = import.meta.glob('../content/blog/*.md', {
   eager: true,
 }) as Record<string, string>;
 
-function stripQuotes(value: string): string {
+export function stripQuotes(value: string): string {
   const trimmed = value.trim();
   if (
     (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
@@ -48,7 +48,7 @@ function stripQuotes(value: string): string {
   return trimmed;
 }
 
-function formatIsoDate(dateStr: string): string {
+export function formatIsoDate(dateStr: string): string {
   const parsed = new Date(`${dateStr}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) {
     return dateStr;
@@ -61,6 +61,80 @@ function formatIsoDate(dateStr: string): string {
   }).format(parsed);
 }
 
+export interface ParsedFrontmatterDocument {
+  scalars: Record<string, string>;
+  lists: Record<string, string[]>;
+  body: string;
+}
+
+export function parseFrontmatterDocument(raw: string): ParsedFrontmatterDocument {
+  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!match) {
+    return {
+      scalars: {},
+      lists: {},
+      body: raw,
+    };
+  }
+
+  const frontmatterRaw = match[1];
+  const body = match[2];
+  const lines = frontmatterRaw.split(/\r?\n/);
+
+  const scalars: Record<string, string> = {};
+  const lists: Record<string, string[]> = {};
+  let activeListKey: string | null = null;
+
+  for (const line of lines) {
+    const listItemMatch = line.match(/^\s*-\s+(.+)$/);
+    if (activeListKey && listItemMatch) {
+      const itemValue = stripQuotes(listItemMatch[1]);
+      if (itemValue) {
+        lists[activeListKey] = lists[activeListKey] ?? [];
+        lists[activeListKey].push(itemValue);
+      }
+      continue;
+    }
+
+    activeListKey = null;
+    const kvMatch = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+    if (!kvMatch) {
+      continue;
+    }
+
+    const key = kvMatch[1].trim();
+    const value = kvMatch[2].trim();
+
+    if (!value) {
+      activeListKey = key;
+      lists[key] = lists[key] ?? [];
+    } else if (value.startsWith('[') && value.endsWith(']')) {
+      const inner = value.slice(1, -1);
+      lists[key] = inner
+        .split(',')
+        .map((item) => stripQuotes(item))
+        .filter(Boolean);
+    } else {
+      const cleaned = stripQuotes(value);
+      scalars[key] = cleaned;
+      if (cleaned) {
+        lists[key] = [cleaned];
+      }
+    }
+  }
+
+  return { scalars, lists, body };
+}
+
+export function extractHeadings(blocks: MarkdownBlock[]): BlogHeading[] {
+  return blocks
+    .filter(
+      (block): block is Extract<MarkdownBlock, { type: 'heading' }> =>
+        block.type === 'heading' && (block.level === 2 || block.level === 3)
+    )
+    .map(({ id, level, text }) => ({ id, level, text }));
+}
+
 function parseFrontmatter(raw: string): {
   data: {
     title: string;
@@ -71,80 +145,16 @@ function parseFrontmatter(raw: string): {
   };
   body: string;
 } {
-  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-  if (!match) {
-    return {
-      data: {
-        title: 'Untitled Note',
-        date: '',
-        description: '',
-        tags: [],
-        draft: false,
-      },
-      body: raw,
-    };
-  }
-
-  const frontmatterRaw = match[1];
-  const body = match[2];
-  const lines = frontmatterRaw.split(/\r?\n/);
-
-  let title = 'Untitled Note';
-  let date = '';
-  let description = '';
-  const tags: string[] = [];
-  let draft = false;
-  let readingTagsList = false;
-
-  for (const line of lines) {
-    const listItemMatch = line.match(/^\s*-\s+(.+)$/);
-    if (readingTagsList && listItemMatch) {
-      const tagValue = stripQuotes(listItemMatch[1]);
-      if (tagValue) {
-        tags.push(tagValue);
-      }
-      continue;
-    }
-
-    readingTagsList = false;
-    const kvMatch = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (!kvMatch) {
-      continue;
-    }
-
-    const key = kvMatch[1].trim();
-    const value = kvMatch[2].trim();
-
-    if (key === 'title') {
-      title = stripQuotes(value);
-    } else if (key === 'date') {
-      date = stripQuotes(value);
-    } else if (key === 'description') {
-      description = stripQuotes(value);
-    } else if (key === 'draft') {
-      draft = stripQuotes(value).toLowerCase() === 'true';
-    } else if (key === 'tags') {
-      if (!value) {
-        readingTagsList = true;
-      } else if (value.startsWith('[') && value.endsWith(']')) {
-        const inner = value.slice(1, -1);
-        for (const item of inner.split(',')) {
-          const cleaned = stripQuotes(item);
-          if (cleaned) {
-            tags.push(cleaned);
-          }
-        }
-      } else {
-        const cleaned = stripQuotes(value);
-        if (cleaned) {
-          tags.push(cleaned);
-        }
-      }
-    }
-  }
+  const { scalars, lists, body } = parseFrontmatterDocument(raw);
 
   return {
-    data: { title, date, description, tags, draft },
+    data: {
+      title: scalars.title || 'Untitled Note',
+      date: scalars.date || '',
+      description: scalars.description || '',
+      tags: lists.tags ?? [],
+      draft: (scalars.draft ?? '').toLowerCase() === 'true',
+    },
     body,
   };
 }

@@ -10,9 +10,10 @@ I am **Priyank Paran Kalita**, a B.Tech **Electronics & Communication Engineerin
 
 - **Home (`#/`)**: Quick overview of who I am, education status, technical interests, resume access, experience highlights, skills, featured projects, latest notes, and public GitHub repositories.
 - **About (`#/about`)**: Academic background, completed coursework, CBSE schooling, categorized skills & tools, and technical focus areas.
-- **Experience (`#/experience`)**: Active competitions (including **e-Yantra Robotics Competition eYRC 2026–27 — Niti Vahan**) and completed departmental internships (**GU ECE In-House Summer Internship**).
+- **Experience (`#/experience`)**: Active competitions (including **e-Yantra Robotics Competition eYRC 2026–27 — Niti Vahan**), completed departmental internships (**GU ECE In-House Summer Internship**), and the **Certificates & Lab Showcase**.
 - **Projects (`#/projects`)**: Simulation pipelines and hardware learning repositories, labeled honestly by current status (`In progress`, `Completed`, `Planned`).
 - **Blog (`#/blog`)**: Technical notes on digital design, RTL verification, robotics simulation, and Linux tooling, with keyword search, topic filters, reading time estimates, Table of Contents, and copyable code snippets.
+- **Now (`#/now`)**: Live engineering log of active simulations, RTL/EDA practice, academics, and systems workflows.
 - **Resume & Contact (`#/contact`)**: In-browser PDF resume preview/download (`Priyank - Resume.pdf`) and direct contact links (`priyankparan.kalita@gmail.com`).
 
 > **Zero-backend & lightweight**: Built entirely as static files (React + TypeScript + Vite + Tailwind CSS) with Light & Dark mode support, no tracking cookies, and no database or server secrets.
@@ -25,23 +26,28 @@ I am **Priyank Paran Kalita**, a B.Tech **Electronics & Communication Engineerin
 
 ```text
 ├── public/
+│   ├── certificates/                    # Optional PDF/image certificates & lab reports
 │   ├── documents/Priyank - Resume.pdf   # Resume PDF shown in modal & download
 │   ├── images/profile/profile.jpg       # Portrait photo
 │   ├── images/og-preview.jpg            # Social share card (1200×630)
 │   ├── robots.txt
 │   └── sitemap.xml
 ├── src/
-│   ├── content/blog/*.md                # Markdown blog posts
+│   ├── content/
+│   │   ├── blog/*.md                    # Markdown blog posts
+│   │   ├── certificates/*.md            # Markdown certificate & lab showcase entries
+│   │   ├── projects/*.md                # Markdown project case studies
+│   │   └── now.md                       # Live /now engineering changelog
 │   ├── data/
 │   │   ├── navigation.ts                # Header & footer nav links
 │   │   ├── profile.ts                   # Bio, education, coursework, experience, resume/photo paths
-│   │   ├── projects.ts                  # Project cards & detail page content
+│   │   ├── projects.ts                  # Markdown project loader & types
 │   │   ├── skills.ts                    # Categorized skills & tools
 │   │   └── social-links.ts              # Public profile links
-│   ├── components/                      # Header, Footer, ResumeModal, SafeImage, MarkdownRenderer, SEO
-│   ├── pages/                           # Home, About, Experience, Projects, ProjectDetails, Blog, BlogPost, Contact
+│   ├── components/                      # Header, Footer, ResumeModal, CertificatesShowcase, SafeImage, MarkdownRenderer, SEO
+│   ├── pages/                           # Home, About, Experience, Projects, ProjectDetails, Blog, BlogPost, Now, Contact
 │   ├── styles/                          # CSS design tokens (variables.css) & global styles
-│   └── utils/                           # Hash router, blog AST parser, GitHub API client, asset URL resolver, theme
+│   └── utils/                           # Hash router, blog/certificate/now loaders, GitHub API client, asset URL resolver, theme
 └── .github/workflows/deploy.yml         # Automated GitHub Pages build & deploy
 ```
 
@@ -65,7 +71,9 @@ npm run build    # Builds production static files into dist/
 
 - **Bio, Education, Grades, Experience, Resume/Photo paths**: Edit `src/data/profile.ts`.
 - **Skills & Tools**: Edit `src/data/skills.ts`.
-- **Projects**: Add or update items in `src/data/projects.ts` (optional screenshots go in `public/images/projects/<slug>/`).
+- **Projects**: Add or edit `.md` files in `src/content/projects/` (start from `draft-project-template.md`; optional screenshots go in `public/images/projects/<slug>/`).
+- **Certificates & Lab Showcase**: Drop PDFs/images into `public/certificates/` and add a `.md` entry in `src/content/certificates/` (start from `certificate-template.md`, set `draft: false` to publish).
+- **Engineering Log (`/now`)**: Edit `src/content/now.md` and push to `main`.
 - **Social Links**: Edit `src/data/social-links.ts` (leave `url: ''` to hide any entry).
 - **Resume / Portrait**: Replace `public/documents/Priyank - Resume.pdf` or `public/images/profile/profile.jpg` using the same filenames.
 - **New Blog Post**: Add a `.md` file in `src/content/blog/` with frontmatter:
