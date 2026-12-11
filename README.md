@@ -36,14 +36,18 @@ I am **Priyank Paran Kalita**, a B.Tech **Electronics & Communication Engineerin
 │   ├── content/
 │   │   ├── blog/*.md                    # Markdown blog posts
 │   │   ├── certificates/*.md            # Markdown certificate & lab showcase entries
+│   │   ├── experience/*.md              # Markdown competitions & internships
 │   │   ├── projects/*.md                # Markdown project case studies
-│   │   └── now.md                       # Live /now engineering changelog
+│   │   ├── now.md                       # Live /now engineering changelog
+│   │   ├── profile.md                   # Bio, education, coursework, grades, resume/photo paths
+│   │   ├── skills.md                    # Categorized skills & tools
+│   │   └── social.md                    # Public profile links
 │   ├── data/
 │   │   ├── navigation.ts                # Header & footer nav links
-│   │   ├── profile.ts                   # Bio, education, coursework, experience, resume/photo paths
-│   │   ├── projects.ts                  # Markdown project loader & types
-│   │   ├── skills.ts                    # Categorized skills & tools
-│   │   └── social-links.ts              # Public profile links
+│   │   ├── profile.ts                   # Loader for profile.md & experience/*.md
+│   │   ├── projects.ts                  # Loader for projects/*.md
+│   │   ├── skills.ts                    # Loader for skills.md
+│   │   └── social-links.ts              # Loader for social.md
 │   ├── components/                      # Header, Footer, ResumeModal, CertificatesShowcase, SafeImage, MarkdownRenderer, SEO
 │   ├── pages/                           # Home, About, Experience, Projects, ProjectDetails, Blog, BlogPost, Now, Contact
 │   ├── styles/                          # CSS design tokens (variables.css) & global styles
@@ -67,14 +71,17 @@ npm run lint     # TypeScript type-check (tsc --noEmit)
 npm run build    # Builds production static files into dist/
 ```
 
-### 3. Updating Content
+### 3. Updating Content (Markdown-Only)
 
-- **Bio, Education, Grades, Experience, Resume/Photo paths**: Edit `src/data/profile.ts`.
-- **Skills & Tools**: Edit `src/data/skills.ts`.
+All site content lives under `src/content/` so you can update everything by editing plain Markdown files and pushing to `main`. See **[CONTENT_GUIDE.md](./CONTENT_GUIDE.md)** for full copy-paste templates and frontmatter fields.
+
+- **Bio, Education, Grades, Coursework, Interests, Resume/Photo paths**: Edit `src/content/profile.md`.
+- **Competitions & Internships**: Add or edit `.md` files in `src/content/experience/` (start from `experience-template.md`).
+- **Skills & Tools**: Edit `src/content/skills.md` (`## Category`, `> summary`, `- item`).
+- **Social Links**: Edit `src/content/social.md` (leave `url:` blank to hide an entry).
 - **Projects**: Add or edit `.md` files in `src/content/projects/` (start from `draft-project-template.md`; optional screenshots go in `public/images/projects/<slug>/`).
 - **Certificates & Lab Showcase**: Drop PDFs/images into `public/certificates/` and add a `.md` entry in `src/content/certificates/` (start from `certificate-template.md`, set `draft: false` to publish).
-- **Engineering Log (`/now`)**: Edit `src/content/now.md` and push to `main`.
-- **Social Links**: Edit `src/data/social-links.ts` (leave `url: ''` to hide any entry).
+- **Engineering Log (`/now`)**: Edit `src/content/now.md`.
 - **Resume / Portrait**: Replace `public/documents/Priyank - Resume.pdf` or `public/images/profile/profile.jpg` using the same filenames.
 - **New Blog Post**: Add a `.md` file in `src/content/blog/` with frontmatter:
 

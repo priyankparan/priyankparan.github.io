@@ -22,6 +22,9 @@ highlights:
   - "Bird’s-Eye View perspective transformation and lane perception pipeline in Python + OpenCV."
   - "HSV color-space filtering for traffic sign and obstacle detection inside CoppeliaSim."
   - "Ackermann steering kinematics paired with Stanley-controller lateral cross-track error correction."
+milestones:
+  - "completed | Stage 1 — CoppeliaSim Simulation Evaluation | Implemented Bird’s-Eye View lane perception, HSV traffic sign and obstacle detection, Ackermann kinematics, and Stanley lateral control, and passed Stage 1 with Team 2383. | 2026-12-08"
+  - "in-progress | Stage 2 — Active Development | Building on the Stage 1 perception and control pipeline for Stage 2 of eYRC 2026–27. | 2026-12-08"
 ---
 
 ## Overview

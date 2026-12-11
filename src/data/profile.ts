@@ -1,3 +1,6 @@
+import profileRaw from '../content/profile.md?raw';
+import { parseFrontmatterDocument, sanitizeHref } from '../utils/blog';
+
 export interface PriorEducationEntry {
   level: string;
   year: string;
@@ -53,110 +56,135 @@ export interface ProfileConfig {
   currentLearning: string[];
 }
 
-export const PROFILE: ProfileConfig = {
-  name: 'Priyank Paran Kalita',
-  shortName: 'Priyank Paran Kalita',
-  headline: 'Electronics & Communication Engineering Student',
-  introduction:
-    'I’m Priyank Paran Kalita, an Electronics and Communication Engineering student at Gauhati University (GUIST). I’m interested in semiconductors, VLSI, computer architecture, embedded systems, electronics, and Linux.',
-  aboutSummary:
-    'I focus on understanding how digital systems work from transistor and RTL abstractions up through firmware, robotics simulation, and Linux-based tooling. This site documents my coursework, simulation work, learning repositories, and technical notes as I build foundational engineering depth.',
-  location: 'Guwahati, Assam',
-  email: 'priyankparan.kalita@gmail.com',
-  isPlaceholderEmail: false,
-  // Public GitHub username used for the unauthenticated GitHub REST API integration.
-  githubUsername: 'priyankparan',
-  // Optionally list exact repository names under your GitHub account to highlight first.
-  pinnedRepositories: ['Website'],
-  // Optional profile image: place your image at public/images/profile/profile.jpg.
-  profileImagePath: '/images/profile/profile.jpg',
-  // Point to your uploaded resume file inside public/documents/.
-  resumePath: '/documents/Priyank%20-%20Resume.pdf',
-  resumeFileName: 'Priyank_Paran_Kalita_Resume.pdf',
-  education: {
-    degree: 'Bachelor of Technology (B.Tech)',
-    field: 'Electronics and Communication Engineering (ECE)',
-    institution:
-      'Gauhati University Institute of Science and Technology (GUIST), Gauhati University',
-    shortInstitution: 'GUIST, Gauhati University',
-    location: 'Guwahati, India',
-    timeline: '2025 – 2029',
-    status: '2nd Year · 3rd Semester',
-    cgpa: '7.65',
-    sgpaBreakdown: 'Semester I SGPA: 7.11 · Semester II SGPA: 8.09',
-    notes:
-      'Undergraduate engineering study spanning foundational electrical & electronics engineering, programming, engineering graphics, and independent digital/VLSI exploration.',
-    coursework: [
-      'ECE111: Basic Electrical & Electronics Engineering',
-      'IT111: Fundamentals of Computing',
-      'IT121: Programming for Problem Solving',
-      'AS113 / AS122: Mathematics-I & Mathematics-II',
-      'AS114 / AS121: Physical Science & Chemistry',
-      'ESC111 / ESC121: Engineering Graphics & Workshop',
-    ],
-    priorEducation: [
-      {
-        level: 'Class XII',
-        year: '2024',
-        school: 'Kaziranga English Academy, Guwahati',
-        board: 'CBSE',
-        result: '81%',
-      },
-      {
-        level: 'Class X',
-        year: '2022',
-        school: 'Brahmaputra Valley English Academy, Guwahati',
-        board: 'CBSE',
-        result: '92%',
-      },
-    ],
-  },
-  experiences: [
-    {
-      title: 'e-Yantra Robotics Competition (eYRC 2026–27) — Niti Vahan',
-      organization: 'Team 2383',
-      period: '2026 – 2027 (Stage 2)',
-      type: 'Competition',
-      status: 'Ongoing',
-      summary:
-        'Passed Stage 1 (simulation round) in CoppeliaSim using Python and OpenCV—covering Bird’s-Eye View lane perception, HSV traffic sign/obstacle detection, Ackermann kinematics, and Stanley lateral control—and now working on Stage 2.',
-      highlights: [
-        'Cleared Stage 1 simulation evaluation and advanced to Stage 2 with Team 2383.',
-        'Bird’s-Eye View lane perception and perspective transforms using Python and OpenCV.',
-        'HSV color-space filtering for traffic sign and obstacle detection inside CoppeliaSim.',
-        'Ackermann steering kinematics paired with Stanley lateral control.',
-      ],
-      tools: ['Python', 'OpenCV', 'CoppeliaSim', 'Git'],
-      projectSlug: 'niti-vahan-eyantra',
+const rawExperienceFiles = import.meta.glob('../content/experience/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+function parseExperienceEntries(): ExperienceEntry[] {
+  return Object.entries(rawExperienceFiles)
+    .map(([, raw]) => {
+      const { scalars, lists } = parseFrontmatterDocument(raw);
+      const draft = (scalars.draft ?? '').toLowerCase() === 'true';
+      const order = Number.parseInt(scalars.order ?? '', 10);
+      const status: 'Ongoing' | 'Completed' =
+        scalars.status === 'Completed' ? 'Completed' : 'Ongoing';
+
+      return {
+        draft,
+        order: Number.isNaN(order) ? 999 : order,
+        entry: {
+          title: scalars.title || 'Untitled Experience',
+          organization: scalars.organization || '',
+          period: scalars.period || '',
+          type: scalars.type || 'Experience',
+          status,
+          summary: scalars.summary || '',
+          highlights: lists.highlights ?? [],
+          tools: lists.tools ?? [],
+          projectSlug: scalars.projectSlug || undefined,
+        } satisfies ExperienceEntry,
+      };
+    })
+    .filter((item) => !item.draft)
+    .sort((a, b) => a.order - b.order)
+    .map((item) => item.entry);
+}
+
+function parseProfileSections(body: string): {
+  introduction: string;
+  aboutSummary: string;
+  priorEducation: PriorEducationEntry[];
+} {
+  const sections = new Map<string, string[]>();
+  let currentHeading = '';
+
+  for (const line of body.split(/\r?\n/)) {
+    const headingMatch = line.match(/^##\s+(.+)$/);
+    if (headingMatch) {
+      currentHeading = headingMatch[1].trim().toLowerCase();
+      sections.set(currentHeading, []);
+      continue;
+    }
+    if (currentHeading) {
+      sections.get(currentHeading)?.push(line);
+    }
+  }
+
+  const introduction = (sections.get('introduction') ?? [])
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(' ');
+
+  const aboutSummary = (sections.get('about summary') ?? [])
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(' ');
+
+  const priorEducation: PriorEducationEntry[] = [];
+  for (const line of sections.get('prior schooling') ?? []) {
+    const bulletMatch = line.trim().match(/^-\s+(.+)$/);
+    if (!bulletMatch) {
+      continue;
+    }
+    const parts = bulletMatch[1].split('|').map((part) => part.trim());
+    if (parts.length >= 5) {
+      priorEducation.push({
+        level: parts[0],
+        year: parts[1],
+        school: parts[2],
+        board: parts[3],
+        result: parts[4],
+      });
+    }
+  }
+
+  return { introduction, aboutSummary, priorEducation };
+}
+
+function loadProfile(): ProfileConfig {
+  const { scalars, lists, body } = parseFrontmatterDocument(profileRaw);
+  const sections = parseProfileSections(body);
+  const safeImagePath =
+    (scalars.profileImagePath ? sanitizeHref(scalars.profileImagePath) : null) ??
+    '/images/profile/profile.jpg';
+  const safeResumePath =
+    (scalars.resumePath ? sanitizeHref(scalars.resumePath) : null) ??
+    '/documents/Priyank%20-%20Resume.pdf';
+
+  return {
+    name: scalars.name || 'Priyank Paran Kalita',
+    shortName: scalars.shortName || scalars.name || 'Priyank Paran Kalita',
+    headline: scalars.headline || '',
+    introduction: sections.introduction,
+    aboutSummary: sections.aboutSummary,
+    location: scalars.location || '',
+    email: scalars.email || '',
+    isPlaceholderEmail: (scalars.isPlaceholderEmail ?? '').toLowerCase() === 'true',
+    githubUsername: scalars.githubUsername || '',
+    pinnedRepositories: lists.pinnedRepositories ?? [],
+    profileImagePath: safeImagePath,
+    resumePath: safeResumePath,
+    resumeFileName: scalars.resumeFileName || 'Resume.pdf',
+    education: {
+      degree: scalars.degree || '',
+      field: scalars.field || '',
+      institution: scalars.institution || '',
+      shortInstitution: scalars.shortInstitution || '',
+      location: scalars.educationLocation || '',
+      timeline: scalars.timeline || '',
+      status: scalars.status || '',
+      cgpa: scalars.cgpa || '',
+      sgpaBreakdown: scalars.sgpaBreakdown || '',
+      notes: scalars.educationNotes || '',
+      coursework: lists.coursework ?? [],
+      priorEducation: sections.priorEducation,
     },
-    {
-      title: 'In-House Summer Internship Program',
-      organization: 'Dept. of ECE, Gauhati University',
-      period: 'July 2026',
-      type: 'Internship',
-      status: 'Completed',
-      summary:
-        'Completed an 8-module hands-on program covering LabVIEW, MATLAB, Robotics & IoT, AI/ML fundamentals, Bioinformatics, UI/UX design, video production, and LaTeX documentation.',
-      highlights: [
-        'Hands-on robotics and IoT lab work alongside embedded ESP32 and Arduino CLI practice.',
-        'Technical engineering modules in LabVIEW, MATLAB, and LaTeX documentation.',
-        'Cross-disciplinary introductory modules covering AI/ML fundamentals, Bioinformatics, UI/UX design, and video production.',
-      ],
-      tools: ['LabVIEW', 'MATLAB', 'Robotics & IoT', 'LaTeX'],
-    },
-  ],
-  interests: [
-    'Semiconductors',
-    'VLSI Design',
-    'Computer Architecture',
-    'Embedded Systems',
-    'Electronics',
-    'Linux',
-  ],
-  currentLearning: [
-    'RTL modeling and testbench verification in Verilog, SystemVerilog, and VHDL',
-    'Open-source EDA flows using Icarus Verilog, Verilator, Yosys, GTKWave, and KLayout',
-    'Autonomous navigation in CoppeliaSim with OpenCV perception and Stanley control',
-    'Reproducible systems and firmware workflows on Linux with C, Rust, and ESP32',
-  ],
-};
+    experiences: parseExperienceEntries(),
+    interests: lists.interests ?? [],
+    currentLearning: lists.currentLearning ?? [],
+  };
+}
+
+export const PROFILE: ProfileConfig = loadProfile();

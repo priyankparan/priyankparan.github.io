@@ -10,6 +10,14 @@ import {
 
 export type ProjectStatus = 'completed' | 'in-progress' | 'planned';
 
+export interface ProjectMilestone {
+  status: ProjectStatus;
+  title: string;
+  detail?: string;
+  date?: string;
+  formattedDate?: string;
+}
+
 export interface Project {
   title: string;
   slug: string;
@@ -26,9 +34,12 @@ export interface Project {
   imageAlt: string;
   githubUrl: string;
   demoUrl?: string;
+  docsUrl?: string;
   featured: boolean;
   draft: boolean;
+  tags: string[];
   highlights: string[];
+  milestones: ProjectMilestone[];
   blocks: MarkdownBlock[];
   headings: BlogHeading[];
 }
@@ -46,10 +57,45 @@ const rawProjectFiles = import.meta.glob('../content/projects/*.md', {
 }) as Record<string, string>;
 
 function normalizeProjectStatus(rawStatus: string | undefined): ProjectStatus {
-  if (rawStatus === 'completed' || rawStatus === 'in-progress' || rawStatus === 'planned') {
-    return rawStatus;
+  const cleaned = rawStatus?.trim().toLowerCase();
+  if (cleaned === 'completed' || cleaned === 'done') {
+    return 'completed';
+  }
+  if (cleaned === 'planned' || cleaned === 'upcoming' || cleaned === 'todo') {
+    return 'planned';
   }
   return 'in-progress';
+}
+
+function parseMilestones(rawEntries: string[]): ProjectMilestone[] {
+  return rawEntries
+    .map((entry): ProjectMilestone | null => {
+      const trimmed = entry.trim();
+      if (!trimmed) {
+        return null;
+      }
+
+      if (trimmed.includes('|')) {
+        const parts = trimmed.split('|').map((part) => part.trim());
+        const status = normalizeProjectStatus(parts[0]);
+        const title = parts[1] || 'Milestone';
+        const detail = parts[2] || undefined;
+        const date = parts[3] || undefined;
+        return {
+          status,
+          title,
+          detail,
+          date,
+          formattedDate: date ? formatIsoDate(date) : undefined,
+        };
+      }
+
+      return {
+        status: 'in-progress',
+        title: trimmed,
+      };
+    })
+    .filter((item): item is ProjectMilestone => item !== null);
 }
 
 function parseProjectMarkdown(filePath: string, raw: string): Project {
@@ -60,6 +106,7 @@ function parseProjectMarkdown(filePath: string, raw: string): Project {
   const headings = extractHeadings(blocks);
   const parsedOrder = Number.parseInt(scalars.order ?? '', 10);
   const demoHref = scalars.demoUrl ? sanitizeHref(scalars.demoUrl) : null;
+  const docsHref = scalars.docsUrl ? sanitizeHref(scalars.docsUrl) : null;
   const githubHref = sanitizeHref(scalars.githubUrl ?? '') ?? 'https://github.com/priyankparan';
 
   return {
@@ -78,9 +125,12 @@ function parseProjectMarkdown(filePath: string, raw: string): Project {
     imageAlt: scalars.imageAlt || scalars.title || 'Project visual',
     githubUrl: githubHref,
     demoUrl: demoHref ?? undefined,
+    docsUrl: docsHref ?? undefined,
     featured: (scalars.featured ?? '').toLowerCase() === 'true',
     draft: (scalars.draft ?? '').toLowerCase() === 'true',
+    tags: lists.tags ?? [],
     highlights: lists.highlights ?? [],
+    milestones: parseMilestones(lists.milestones ?? []),
     blocks,
     headings,
   };
@@ -103,4 +153,89 @@ export function getPublishedProjects(): Project[] {
 
 export function getProjectBySlug(slug: string): Project | undefined {
   return PROJECTS.find((project) => project.slug === slug);
+}
+
+export type ProjectCategoryFilter =
+  | 'all'
+  | 'vlsi'
+  | 'embedded-systems'
+  | 'linux'
+  | 'robotics';
+
+export const PROJECT_CATEGORY_OPTIONS: {
+  value: ProjectCategoryFilter;
+  label: string;
+}[] = [
+  { value: 'all', label: 'All categories' },
+  { value: 'vlsi', label: 'VLSI' },
+  { value: 'embedded-systems', label: 'Embedded Systems' },
+  { value: 'linux', label: 'Linux' },
+  { value: 'robotics', label: 'Robotics' },
+];
+
+const CATEGORY_KEYWORDS: Record<Exclude<ProjectCategoryFilter, 'all'>, string[]> = {
+  vlsi: [
+    'vlsi',
+    'digital design',
+    'rtl',
+    'verilog',
+    'systemverilog',
+    'vhdl',
+    'yosys',
+    'gtkwave',
+    'klayout',
+    'fpga',
+    'asic',
+  ],
+  'embedded-systems': [
+    'embedded',
+    'esp32',
+    'arduino',
+    'stm32',
+    'microcontroller',
+    'firmware',
+    'iot',
+    'uart',
+    'spi',
+    'i2c',
+  ],
+  linux: [
+    'linux',
+    'bash',
+    'shell',
+    'kernel',
+    'posix',
+    'dotfiles',
+  ],
+  robotics: [
+    'robotics',
+    'coppeliasim',
+    'ackermann',
+    'stanley',
+    'opencv',
+    'ros',
+  ],
+};
+
+export function matchesProjectCategory(
+  project: Project,
+  category: ProjectCategoryFilter
+): boolean {
+  if (category === 'all') {
+    return true;
+  }
+
+  const haystack = [
+    project.category,
+    project.title,
+    project.shortDescription,
+    ...project.tags,
+    ...project.technologies,
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  return CATEGORY_KEYWORDS[category].some((keyword) =>
+    haystack.includes(keyword)
+  );
 }

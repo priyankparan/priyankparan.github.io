@@ -24,6 +24,10 @@ highlights:
   - "Writing combinational and synchronous sequential RTL blocks in Verilog, SystemVerilog, and VHDL."
   - "Simulating testbenches with Icarus Verilog and Verilator and inspecting signal transitions in GTKWave."
   - "Exploring RTL synthesis concepts with Yosys and physical layout fundamentals in KLayout."
+milestones:
+  - "in-progress | Combinational & Sequential RTL Practice | Ongoing RTL modeling exercises in Verilog, SystemVerilog, and VHDL covering multiplexers, adders, counters, and FSMs. | 2026-11-28"
+  - "in-progress | Open-Source Simulation & Waveforms | Writing self-checking testbenches simulated with Icarus Verilog and Verilator and inspecting waveforms in GTKWave. | 2026-11-28"
+  - "in-progress | Synthesis & Layout Exploration | Studying logic synthesis with Yosys and layout fundamentals using KLayout. | 2026-11-28"
 ---
 
 ## Overview

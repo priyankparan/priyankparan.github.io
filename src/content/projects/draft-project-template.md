@@ -18,6 +18,10 @@ technologies:
 highlights:
   - "First key engineering highlight or verified test result."
   - "Second key detail about hardware, firmware, or simulation."
+milestones:
+  - "completed | Initial Schematic & Setup | Describe what was completed in this step. | 2026-12-08"
+  - "in-progress | Firmware & Verification | Describe what is currently being tested. | 2026-12-10"
+  - "planned | Hardware Integration | Upcoming milestone yet to begin."
 ---
 
 ## Overview
